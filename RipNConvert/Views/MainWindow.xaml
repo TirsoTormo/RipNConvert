@@ -32,7 +32,7 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!-- Barra superior: icono + título, botones de ventana -->
+            <!-- Top bar: icon + title, window buttons -->
             <Border Grid.Row="0" Background="{x:Static controls:AppTheme.SidebarBackground}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -62,18 +62,18 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Barra lateral -->
+                <!-- Sidebar -->
                 <Border Grid.Column="0" Background="{x:Static controls:AppTheme.SidebarBackground}">
                     <StackPanel Margin="14,18,14,0">
                         <TextBlock Text="MAIN" FontFamily="Segoe UI" FontSize="10" FontWeight="Bold"
                                    Foreground="{x:Static controls:AppTheme.TextPlaceholder}" Margin="8,0,0,8" />
 
-                        <Button Content="Descargar" HorizontalAlignment="Stretch"
-                                Command="{Binding NavigateToCommand}" CommandParameter="{x:Static vm:AppPage.Descargar}">
+                        <Button Content="Download" HorizontalAlignment="Stretch"
+                                Command="{Binding NavigateToCommand}" CommandParameter="{x:Static vm:AppPage.Download}">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource NavButton}">
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsDescargarPage}" Value="True">
+                                        <DataTrigger Binding="{Binding IsDownloadPage}" Value="True">
                                             <Setter Property="Background" Value="{x:Static controls:AppTheme.AccentSelectedBg}" />
                                             <Setter Property="Foreground" Value="White" />
                                         </DataTrigger>
@@ -82,12 +82,12 @@
                             </Button.Style>
                         </Button>
 
-                        <Button Content="Convertir" HorizontalAlignment="Stretch"
-                                Command="{Binding NavigateToCommand}" CommandParameter="{x:Static vm:AppPage.Convertir}">
+                        <Button Content="Convert" HorizontalAlignment="Stretch"
+                                Command="{Binding NavigateToCommand}" CommandParameter="{x:Static vm:AppPage.Convert}">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource NavButton}">
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsConvertirPage}" Value="True">
+                                        <DataTrigger Binding="{Binding IsConvertPage}" Value="True">
                                             <Setter Property="Background" Value="{x:Static controls:AppTheme.AccentSelectedBg}" />
                                             <Setter Property="Foreground" Value="White" />
                                         </DataTrigger>
@@ -96,12 +96,12 @@
                             </Button.Style>
                         </Button>
 
-                        <Button Content="Historial" HorizontalAlignment="Stretch"
-                                Command="{Binding NavigateToCommand}" CommandParameter="{x:Static vm:AppPage.Historial}">
+                        <Button Content="History" HorizontalAlignment="Stretch"
+                                Command="{Binding NavigateToCommand}" CommandParameter="{x:Static vm:AppPage.History}">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource NavButton}">
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsHistorialPage}" Value="True">
+                                        <DataTrigger Binding="{Binding IsHistoryPage}" Value="True">
                                             <Setter Property="Background" Value="{x:Static controls:AppTheme.AccentSelectedBg}" />
                                             <Setter Property="Foreground" Value="White" />
                                         </DataTrigger>
@@ -113,12 +113,12 @@
                         <TextBlock Text="APP" FontFamily="Segoe UI" FontSize="10" FontWeight="Bold"
                                    Foreground="{x:Static controls:AppTheme.TextPlaceholder}" Margin="8,16,0,8" />
 
-                        <Button Content="Configuración" HorizontalAlignment="Stretch"
-                                Command="{Binding NavigateToCommand}" CommandParameter="{x:Static vm:AppPage.Configuracion}">
+                        <Button Content="Settings" HorizontalAlignment="Stretch"
+                                Command="{Binding NavigateToCommand}" CommandParameter="{x:Static vm:AppPage.Settings}">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource NavButton}">
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsConfiguracionPage}" Value="True">
+                                        <DataTrigger Binding="{Binding IsSettingsPage}" Value="True">
                                             <Setter Property="Background" Value="{x:Static controls:AppTheme.AccentSelectedBg}" />
                                             <Setter Property="Foreground" Value="White" />
                                         </DataTrigger>
@@ -127,12 +127,12 @@
                             </Button.Style>
                         </Button>
 
-                        <Button Content="Acerca de" HorizontalAlignment="Stretch"
-                                Command="{Binding NavigateToCommand}" CommandParameter="{x:Static vm:AppPage.AcercaDe}">
+                        <Button Content="About" HorizontalAlignment="Stretch"
+                                Command="{Binding NavigateToCommand}" CommandParameter="{x:Static vm:AppPage.About}">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource NavButton}">
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsAcercaDePage}" Value="True">
+                                        <DataTrigger Binding="{Binding IsAboutPage}" Value="True">
                                             <Setter Property="Background" Value="{x:Static controls:AppTheme.AccentSelectedBg}" />
                                             <Setter Property="Foreground" Value="White" />
                                         </DataTrigger>
@@ -143,9 +143,9 @@
                     </StackPanel>
                 </Border>
 
-                <!-- ===================== Página: Descargar ===================== -->
+                <!-- ===================== Page: Download ===================== -->
                 <Grid Grid.Column="1" Margin="20,18,20,16"
-                      Visibility="{Binding IsDescargarPage, Converter={StaticResource BoolToVis}}">
+                      Visibility="{Binding IsDownloadPage, Converter={StaticResource BoolToVis}}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
@@ -153,20 +153,20 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <!-- URL + Analizar -->
+                    <!-- URL + Analyze -->
                     <Grid Grid.Row="0" Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBox Grid.Column="0" Style="{StaticResource SearchTextBox}" Tag="Pega la URL del vídeo..."
+                        <TextBox Grid.Column="0" Style="{StaticResource SearchTextBox}" Tag="Paste the video URL..."
                                  Text="{Binding UrlInput, UpdateSourceTrigger=PropertyChanged}"
                                  IsEnabled="{Binding ToolsReady}" />
-                        <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" Content="Analizar"
+                        <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" Content="Analyze"
                                 Command="{Binding AnalyzeCommand}" />
                     </Grid>
 
-                    <!-- Aviso de error -->
+                    <!-- Error banner -->
                     <Border Grid.Row="1" Margin="0,0,0,10" Padding="12,9" CornerRadius="8"
                             Background="{x:Static controls:AppTheme.ErrorBackground}"
                             Visibility="{Binding HasStatusMessage, Converter={StaticResource BoolToVis}}">
@@ -174,7 +174,7 @@
                                    FontFamily="Segoe UI" FontSize="13" TextWrapping="Wrap" />
                     </Border>
 
-                    <!-- Tarjeta de info del vídeo -->
+                    <!-- Video info card -->
                     <Border Grid.Row="2" Margin="0,0,0,14" CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}"
                             Visibility="{Binding HasVideo, Converter={StaticResource BoolToVis}}">
                         <Grid Margin="16">
@@ -196,7 +196,7 @@
                                 <Border Margin="0,12,0,0" HorizontalAlignment="Left" Background="{x:Static controls:AppTheme.FieldBackground}"
                                         CornerRadius="9" Padding="2">
                                     <StackPanel Orientation="Horizontal">
-                                        <RadioButton Style="{StaticResource SegmentedOption}" GroupName="Mode" Content="Vídeo (MP4)"
+                                        <RadioButton Style="{StaticResource SegmentedOption}" GroupName="Mode" Content="Video (MP4)"
                                                      IsChecked="{Binding IsMp3Mode, Converter={StaticResource InverseBool}}" />
                                         <RadioButton Style="{StaticResource SegmentedOption}" GroupName="Mode" Content="Audio (MP3)"
                                                      IsChecked="{Binding IsMp3Mode}" />
@@ -233,7 +233,7 @@
                                     </ComboBox>
                                 </Grid>
 
-                                <Button Style="{StaticResource PrimaryButton}" Content="Añadir a la cola" Margin="0,14,0,0"
+                                <Button Style="{StaticResource PrimaryButton}" Content="Add to queue" Margin="0,14,0,0"
                                         HorizontalAlignment="Left" Command="{Binding AddToQueueCommand}" />
                             </StackPanel>
                         </Grid>
@@ -241,25 +241,25 @@
 
                     <Border Grid.Row="3" CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}">
                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="20">
-                            <TextBlock Text="Pega una URL arriba y pulsa Analizar" FontFamily="Segoe UI" FontSize="13"
+                            <TextBlock Text="Paste a URL above and click Analyze" FontFamily="Segoe UI" FontSize="13"
                                        HorizontalAlignment="Center" Foreground="{x:Static controls:AppTheme.TextSecondary}" />
-                            <TextBlock Text="¿Quieres convertir un vídeo que ya tienes en el disco? Usa la pestaña Convertir."
+                            <TextBlock Text="Want to convert a video you already have on disk? Use the Convert tab."
                                        FontFamily="Segoe UI" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" TextAlignment="Center"
                                        MaxWidth="360" Foreground="{x:Static controls:AppTheme.TextPlaceholder}" />
                         </StackPanel>
                     </Border>
                 </Grid>
 
-                <!-- ===================== Página: Convertir ===================== -->
+                <!-- ===================== Page: Convert ===================== -->
                 <Grid Grid.Column="1" Margin="20,18,20,16"
-                      Visibility="{Binding IsConvertirPage, Converter={StaticResource BoolToVis}}">
+                      Visibility="{Binding IsConvertPage, Converter={StaticResource BoolToVis}}">
                     <StackPanel VerticalAlignment="Top">
-                        <TextBlock Text="Convertir MP4 a MP3" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="16"
+                        <TextBlock Text="Convert MP4 to MP3" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="16"
                                    Margin="0,0,0,14" Foreground="{x:Static controls:AppTheme.TextPrimary}" />
 
                         <Border CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}" Padding="16">
                             <StackPanel>
-                                <TextBlock Text="Elige un vídeo MP4 de tu equipo, o arrástralo sobre la ventana."
+                                <TextBlock Text="Choose an MP4 file from your computer, or drag it onto the window."
                                            FontFamily="Segoe UI" FontSize="13" TextWrapping="Wrap"
                                            Foreground="{x:Static controls:AppTheme.TextPrimary}" />
 
@@ -279,7 +279,7 @@
                                                     <Setter Property="Foreground" Value="{x:Static controls:AppTheme.TextPrimary}" />
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding SelectedLocalFileName}" Value="">
-                                                            <Setter Property="Text" Value="Ningún archivo elegido" />
+                                                            <Setter Property="Text" Value="No file chosen" />
                                                             <Setter Property="Foreground" Value="{x:Static controls:AppTheme.TextPlaceholder}" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
@@ -287,7 +287,7 @@
                                             </TextBlock.Style>
                                         </TextBlock>
                                     </Border>
-                                    <Button Grid.Column="1" Content="Elegir archivo..." Margin="8,0,0,0"
+                                    <Button Grid.Column="1" Content="Choose file..." Margin="8,0,0,0"
                                             Command="{Binding BrowseLocalFileCommand}" />
                                 </Grid>
 
@@ -299,23 +299,23 @@
                                               SelectedItem="{Binding SelectedBitrate}" />
                                 </StackPanel>
 
-                                <Button Style="{StaticResource PrimaryButton}" Content="Convertir a MP3" Margin="0,16,0,0"
+                                <Button Style="{StaticResource PrimaryButton}" Content="Convert to MP3" Margin="0,16,0,0"
                                         HorizontalAlignment="Left" Command="{Binding ConvertLocalCommand}" />
                             </StackPanel>
                         </Border>
                     </StackPanel>
                 </Grid>
 
-                <!-- ===================== Página: Historial ===================== -->
+                <!-- ===================== Page: History ===================== -->
                 <Grid Grid.Column="1" Margin="20,18,20,16"
-                      Visibility="{Binding IsHistorialPage, Converter={StaticResource BoolToVis}}">
+                      Visibility="{Binding IsHistoryPage, Converter={StaticResource BoolToVis}}">
                     <Border CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="Historial" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
+                            <TextBlock Grid.Row="0" Text="History" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
                                        Margin="16,12" Foreground="{x:Static controls:AppTheme.TextPrimary}" />
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <ItemsControl ItemsSource="{Binding Queue}" Margin="12,0,12,12">
@@ -363,11 +363,11 @@
                     </Border>
                 </Grid>
 
-                <!-- ===================== Página: Configuración ===================== -->
+                <!-- ===================== Page: Settings ===================== -->
                 <Grid Grid.Column="1" Margin="20,18,20,16"
-                      Visibility="{Binding IsConfiguracionPage, Converter={StaticResource BoolToVis}}">
+                      Visibility="{Binding IsSettingsPage, Converter={StaticResource BoolToVis}}">
                     <StackPanel VerticalAlignment="Top">
-                        <TextBlock Text="Configuración" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="16"
+                        <TextBlock Text="Settings" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="16"
                                    Margin="0,0,0,14" Foreground="{x:Static controls:AppTheme.TextPrimary}" />
 
                         <Border CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}" Padding="16">
@@ -377,23 +377,23 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Carpeta de destino" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
+                                    <TextBlock Text="Destination folder" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
                                                Foreground="{x:Static controls:AppTheme.TextPrimary}" />
-                                    <TextBlock Text="Dónde se guardan los MP4/MP3 descargados y los MP3 convertidos." FontFamily="Segoe UI" FontSize="12"
+                                    <TextBlock Text="Where downloaded MP4/MP3 files and converted MP3s are saved." FontFamily="Segoe UI" FontSize="12"
                                                Margin="0,3,0,8" TextWrapping="Wrap" Foreground="{x:Static controls:AppTheme.TextSecondary}" />
                                     <TextBlock Text="{Binding DestinationFolder}" FontFamily="Segoe UI" FontSize="12"
                                                TextTrimming="CharacterEllipsis" Foreground="{x:Static controls:AppTheme.TextSecondary}" />
                                 </StackPanel>
-                                <Button Grid.Column="1" Content="Cambiar carpeta..." VerticalAlignment="Center"
+                                <Button Grid.Column="1" Content="Change folder..." VerticalAlignment="Center"
                                         Command="{Binding BrowseDestinationCommand}" />
                             </Grid>
                         </Border>
                     </StackPanel>
                 </Grid>
 
-                <!-- ===================== Página: Acerca de ===================== -->
+                <!-- ===================== Page: About ===================== -->
                 <Grid Grid.Column="1" Margin="20,18,20,16"
-                      Visibility="{Binding IsAcercaDePage, Converter={StaticResource BoolToVis}}">
+                      Visibility="{Binding IsAboutPage, Converter={StaticResource BoolToVis}}">
                     <StackPanel VerticalAlignment="Top">
                         <StackPanel Orientation="Horizontal">
                             <Border Width="64" Height="64" CornerRadius="14" ClipToBounds="True">
@@ -402,39 +402,39 @@
                             <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="RipNConvert" FontFamily="Segoe UI" FontWeight="Bold" FontSize="22"
                                            Foreground="{x:Static controls:AppTheme.TextPrimary}" />
-                                <TextBlock Text="versión 0.1" FontFamily="Segoe UI" FontSize="12" Margin="0,2,0,0"
+                                <TextBlock Text="version 0.1" FontFamily="Segoe UI" FontSize="12" Margin="0,2,0,0"
                                            Foreground="{x:Static controls:AppTheme.TextSecondary}" />
                             </StackPanel>
                         </StackPanel>
 
-                        <TextBlock Text="Descarga vídeo y audio de YouTube, y convierte tus MP4 locales a MP3."
+                        <TextBlock Text="Download video and audio from YouTube, and convert your local MP4 files to MP3."
                                    FontFamily="Segoe UI" FontSize="13" Margin="0,16,0,0"
                                    Foreground="{x:Static controls:AppTheme.TextPrimary}" />
-                        <TextBlock Text="Uso personal. Construido con .NET, WPF, yt-dlp y ffmpeg." FontFamily="Segoe UI" FontSize="12"
+                        <TextBlock Text="For personal use. Built with .NET, WPF, yt-dlp, and ffmpeg." FontFamily="Segoe UI" FontSize="12"
                                    Margin="0,4,0,0" Foreground="{x:Static controls:AppTheme.TextSecondary}" />
 
                         <Border CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}" Padding="16" Margin="0,20,0,0">
                             <StackPanel>
-                                <TextBlock Text="Código abierto" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
+                                <TextBlock Text="Open source" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
                                            Foreground="{x:Static controls:AppTheme.TextPrimary}" />
                                 <TextBlock FontFamily="Segoe UI" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"
                                            Foreground="{x:Static controls:AppTheme.TextSecondary}">
-                                    RipNConvert es software libre bajo licencia MIT: puedes usarlo, modificarlo y
-                                    compartirlo libremente. El código se publicará en GitHub.
+                                    RipNConvert is free software under the MIT license: use it, modify it, and share
+                                    it freely. The code is available on GitHub.
                                 </TextBlock>
                             </StackPanel>
                         </Border>
 
                         <Border CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}" Padding="16" Margin="0,10,0,0">
                             <StackPanel>
-                                <TextBlock Text="Términos de uso" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
+                                <TextBlock Text="Terms of use" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
                                            Foreground="{x:Static controls:AppTheme.TextPrimary}" />
                                 <TextBlock FontFamily="Segoe UI" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"
                                            Foreground="{x:Static controls:AppTheme.TextSecondary}">
-                                    Herramienta de uso personal, sin garantía de ningún tipo. Eres responsable de
-                                    respetar los derechos de autor y los términos del servicio del sitio de origen
-                                    al descargar o convertir contenido. Usa yt-dlp y ffmpeg, cada uno con su propia
-                                    licencia de terceros.
+                                    A personal-use tool, provided with no warranty of any kind. You're responsible
+                                    for respecting copyright and the source site's terms of service when downloading
+                                    or converting content. Uses yt-dlp and ffmpeg, each under its own third-party
+                                    license.
                                 </TextBlock>
                             </StackPanel>
                         </Border>
@@ -443,13 +443,13 @@
             </Grid>
         </Grid>
 
-        <!-- Pantalla de "preparando" (primer arranque: descargando yt-dlp/ffmpeg) -->
+        <!-- "Preparing" screen (first launch: downloading yt-dlp/ffmpeg) -->
         <Border Width="300" Height="100" CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}"
                 Effect="{StaticResource CardShadow}"
                 HorizontalAlignment="Center" VerticalAlignment="Center"
                 Visibility="{Binding IsPreparingTools, Converter={StaticResource BoolToVis}}">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock Text="Preparando RipNConvert..." FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
+                <TextBlock Text="Preparing RipNConvert..." FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
                            HorizontalAlignment="Center" Foreground="{x:Static controls:AppTheme.TextPrimary}" />
                 <TextBlock Text="{Binding PreparingStatus}" FontFamily="Segoe UI" FontSize="12" Margin="0,8,0,0"
                            HorizontalAlignment="Center" Foreground="{x:Static controls:AppTheme.TextSecondary}" />

@@ -28,7 +28,7 @@ public partial class App : Application
 
     private static string? PickMp4File()
     {
-        var dialog = new OpenFileDialog { Filter = "Vídeos MP4 (*.mp4)|*.mp4" };
+        var dialog = new OpenFileDialog { Filter = "MP4 videos (*.mp4)|*.mp4" };
         return dialog.ShowDialog() == true ? dialog.FileName : null;
     }
 }

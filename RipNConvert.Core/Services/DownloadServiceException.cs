@@ -1,6 +1,6 @@
 namespace RipNConvert.Core.Services;
 
-/// <summary>Error con un mensaje ya apto para mostrar al usuario (URL inválida, vídeo privado, sin conexión, ffmpeg ausente, etc.).</summary>
+/// <summary>An error with a message already fit to show to the user (invalid URL, private video, no connection, missing ffmpeg, etc.).</summary>
 public class DownloadServiceException : Exception
 {
     public DownloadServiceException(string message) : base(message) { }

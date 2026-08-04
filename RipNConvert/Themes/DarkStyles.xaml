@@ -63,7 +63,7 @@
         </Setter>
     </Style>
 
-    <!-- Botón minimalista de la barra de título (minimizar/cerrar) -->
+    <!-- Minimal title bar button (minimize/close) -->
     <Style x:Key="TitleBarButton" TargetType="Button">
         <Setter Property="Width" Value="32" />
         <Setter Property="Height" Value="26" />
@@ -87,8 +87,8 @@
         </Setter>
     </Style>
 
-    <!-- Elemento de navegación de la barra lateral. Background pasa por TemplateBinding para que cada
-         botón pueda resaltarse como activo con un DataTrigger local, sin duplicar plantillas. -->
+    <!-- Sidebar nav item. Background flows through TemplateBinding so each button can be highlighted
+         as active with a local DataTrigger, without duplicating templates. -->
     <Style x:Key="SidebarItem" TargetType="Button">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
@@ -129,7 +129,7 @@
                     <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8">
                         <Grid>
-                            <!-- Truco clásico de WPF: sin PlaceholderText nativo, se usa Tag como texto de marcador. -->
+                            <!-- Classic WPF trick: no native PlaceholderText, so Tag is used as the placeholder text. -->
                             <TextBlock x:Name="Placeholder" Text="{TemplateBinding Tag}"
                                        Foreground="{x:Static controls:AppTheme.TextPlaceholder}"
                                        Margin="{TemplateBinding Padding}" VerticalAlignment="Center"
@@ -262,7 +262,7 @@
         </Setter>
     </Style>
 
-    <!-- ============ RadioButton como control segmentado (Vídeo/Audio) ============ -->
+    <!-- ============ RadioButton as a segmented control (Video/Audio) ============ -->
     <Style x:Key="SegmentedOption" TargetType="RadioButton">
         <Setter Property="Padding" Value="16,6" />
         <Setter Property="FontFamily" Value="Segoe UI" />
@@ -302,7 +302,7 @@
         </Setter>
     </Style>
 
-    <!-- ============ ScrollBar (overlay fino, solo vertical: es lo único que usa la app) ============ -->
+    <!-- ============ ScrollBar (thin overlay, vertical only: that's all the app uses) ============ -->
     <Style x:Key="DarkScrollThumb" TargetType="Thumb">
         <Setter Property="Template">
             <Setter.Value>

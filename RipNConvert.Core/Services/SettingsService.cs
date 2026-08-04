@@ -3,7 +3,7 @@ using RipNConvert.Core.Models;
 
 namespace RipNConvert.Core.Services;
 
-/// <summary>Persiste la configuración de la app (carpeta de destino, tema) entre sesiones.</summary>
+/// <summary>Persists app settings (destination folder, theme) between sessions.</summary>
 public class SettingsService
 {
     private readonly string _filePath;
@@ -23,7 +23,7 @@ public class SettingsService
         }
         catch
         {
-            // archivo corrupto o inaccesible: usar valores por defecto
+            // corrupt or inaccessible file: fall back to defaults
         }
         return new AppSettings();
     }

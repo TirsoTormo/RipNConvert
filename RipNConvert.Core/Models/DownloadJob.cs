@@ -18,23 +18,23 @@ public enum JobStatus
     Canceled,
 }
 
-/// <summary>Un elemento de la cola de descargas/conversiones. Mutable y observable para poder enlazarlo directamente en la UI.</summary>
+/// <summary>An item in the download/conversion queue. Mutable and observable so it can bind directly to the UI.</summary>
 public partial class DownloadJob : ObservableObject
 {
     public Guid Id { get; } = Guid.NewGuid();
 
     public required JobType Type { get; init; }
 
-    /// <summary>URL de origen, para Mp4Download / Mp3Download.</summary>
+    /// <summary>Source URL, for Mp4Download / Mp3Download.</summary>
     public string? Url { get; init; }
 
-    /// <summary>Ruta del MP4 local, para LocalMp4ToMp3.</summary>
+    /// <summary>Path of the local MP4, for LocalMp4ToMp3.</summary>
     public string? LocalFilePath { get; init; }
 
-    /// <summary>Altura de vídeo deseada (2160/1440/1080/720/480). Null = mejor calidad disponible.</summary>
+    /// <summary>Desired video height (2160/1440/1080/720/480). Null = best available quality.</summary>
     public int? VideoHeight { get; init; }
 
-    /// <summary>Bitrate de audio deseado en kbps (320/192/128).</summary>
+    /// <summary>Desired audio bitrate in kbps (320/192/128).</summary>
     public int AudioBitrateKbps { get; init; } = 192;
 
     public required string DestinationFolder { get; init; }
@@ -47,18 +47,18 @@ public partial class DownloadJob : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanCancel))]
     private JobStatus status = JobStatus.Queued;
 
-    /// <summary>Etiqueta de estado lista para mostrar en la UI, sin necesidad de un converter.</summary>
+    /// <summary>Status label ready to show in the UI, no converter needed.</summary>
     public string StatusLabel => Status switch
     {
-        JobStatus.Queued => "En cola",
-        JobStatus.Running => "Descargando...",
-        JobStatus.Completed => "Completado",
+        JobStatus.Queued => "Queued",
+        JobStatus.Running => "Downloading...",
+        JobStatus.Completed => "Completed",
         JobStatus.Failed => "Error",
-        JobStatus.Canceled => "Cancelado",
+        JobStatus.Canceled => "Canceled",
         _ => Status.ToString(),
     };
 
-    /// <summary>Solo se puede cancelar/quitar mientras está en cola o en curso.</summary>
+    /// <summary>Can only be canceled/removed while queued or running.</summary>
     public bool CanCancel => Status is JobStatus.Queued or JobStatus.Running;
 
     [ObservableProperty]

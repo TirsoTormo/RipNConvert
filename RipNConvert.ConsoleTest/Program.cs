@@ -2,19 +2,19 @@ using RipNConvert.Core.Models;
 using RipNConvert.Core.Services;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
-Console.WriteLine("=== RipNConvert · test de consola de DownloadService ===");
+Console.WriteLine("=== RipNConvert · DownloadService console test ===");
 
 var destinationFolder = Path.Combine(
     Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Desktop", "RipNConvertTest");
 Directory.CreateDirectory(destinationFolder);
-Console.WriteLine($"Carpeta de destino: {destinationFolder}\n");
+Console.WriteLine($"Destination folder: {destinationFolder}\n");
 
 var service = new DownloadService();
 
 Console.WriteLine($"tools/ -> {service.YtDlpPath}");
 if (!service.ToolsReady)
 {
-    Console.WriteLine("Preparando yt-dlp/ffmpeg (primer arranque)...");
+    Console.WriteLine("Preparing yt-dlp/ffmpeg (first launch)...");
     var toolsProgress = new Progress<string>(Console.WriteLine);
     try
     {
@@ -26,18 +26,18 @@ if (!service.ToolsReady)
         return;
     }
 }
-Console.WriteLine("Herramientas listas.\n");
+Console.WriteLine("Tools ready.\n");
 
 while (true)
 {
-    Console.WriteLine("Pega una URL de vídeo, 'convertir <ruta.mp4>' o 'salir':");
+    Console.WriteLine("Paste a video URL, 'convert <path.mp4>', or 'exit':");
     var input = Console.ReadLine()?.Trim();
-    if (string.IsNullOrWhiteSpace(input) || input.Equals("salir", StringComparison.OrdinalIgnoreCase))
+    if (string.IsNullOrWhiteSpace(input) || input.Equals("exit", StringComparison.OrdinalIgnoreCase))
         break;
 
-    if (input.StartsWith("convertir ", StringComparison.OrdinalIgnoreCase))
+    if (input.StartsWith("convert ", StringComparison.OrdinalIgnoreCase))
     {
-        var path = input["convertir ".Length..].Trim().Trim('"');
+        var path = input["convert ".Length..].Trim().Trim('"');
         await RunLocalConvertAsync(path);
         continue;
     }
@@ -45,7 +45,7 @@ while (true)
     await RunUrlFlowAsync(input);
 }
 
-Console.WriteLine("Fin del test.");
+Console.WriteLine("Test finished.");
 return;
 
 async Task RunUrlFlowAsync(string url)
@@ -53,7 +53,7 @@ async Task RunUrlFlowAsync(string url)
     VideoInfo info;
     try
     {
-        Console.WriteLine("Analizando...");
+        Console.WriteLine("Analyzing...");
         info = await service.GetVideoInfoAsync(url);
     }
     catch (DownloadServiceException ex)
@@ -62,12 +62,12 @@ async Task RunUrlFlowAsync(string url)
         return;
     }
 
-    Console.WriteLine($"Título:    {info.Title}");
-    Console.WriteLine($"Duración:  {info.Duration}");
-    Console.WriteLine($"Miniatura: {info.ThumbnailUrl}");
-    Console.WriteLine($"Calidades: {string.Join(", ", info.AvailableVideoHeights)}");
+    Console.WriteLine($"Title:      {info.Title}");
+    Console.WriteLine($"Duration:   {info.Duration}");
+    Console.WriteLine($"Thumbnail:  {info.ThumbnailUrl}");
+    Console.WriteLine($"Qualities:  {string.Join(", ", info.AvailableVideoHeights)}");
 
-    Console.WriteLine("\n¿Qué quieres hacer? [1] Descargar MP4  [2] Descargar MP3  [otro] Omitir");
+    Console.WriteLine("\nWhat do you want to do? [1] Download MP4  [2] Download MP3  [other] Skip");
     switch (Console.ReadLine()?.Trim())
     {
         case "1":
@@ -82,7 +82,7 @@ async Task RunUrlFlowAsync(string url)
 
 async Task DownloadMp4Async(string url, VideoInfo info)
 {
-    Console.WriteLine($"Altura deseada ({string.Join("/", info.AvailableVideoHeights)}), vacío = mejor:");
+    Console.WriteLine($"Desired height ({string.Join("/", info.AvailableVideoHeights)}), empty = best:");
     var heightInput = Console.ReadLine()?.Trim();
     int? height = int.TryParse(heightInput, out var h) ? h : null;
 
@@ -99,7 +99,7 @@ async Task DownloadMp4Async(string url, VideoInfo info)
     try
     {
         await service.DownloadVideoAsync(job);
-        Console.WriteLine($"\nListo -> {job.OutputFilePath}");
+        Console.WriteLine($"\nDone -> {job.OutputFilePath}");
     }
     catch (DownloadServiceException ex)
     {
@@ -109,7 +109,7 @@ async Task DownloadMp4Async(string url, VideoInfo info)
 
 async Task DownloadMp3Async(string url)
 {
-    Console.WriteLine("Bitrate deseado (320/192/128):");
+    Console.WriteLine("Desired bitrate (320/192/128):");
     var bitrateInput = Console.ReadLine()?.Trim();
     var bitrate = int.TryParse(bitrateInput, out var b) ? b : 192;
 
@@ -125,7 +125,7 @@ async Task DownloadMp3Async(string url)
     try
     {
         await service.DownloadAudioAsync(job);
-        Console.WriteLine($"\nListo -> {job.OutputFilePath}");
+        Console.WriteLine($"\nDone -> {job.OutputFilePath}");
     }
     catch (DownloadServiceException ex)
     {
@@ -135,7 +135,7 @@ async Task DownloadMp3Async(string url)
 
 async Task RunLocalConvertAsync(string path)
 {
-    Console.WriteLine("Bitrate deseado (320/192/128):");
+    Console.WriteLine("Desired bitrate (320/192/128):");
     var bitrateInput = Console.ReadLine()?.Trim();
     var bitrate = int.TryParse(bitrateInput, out var b) ? b : 192;
 
@@ -152,7 +152,7 @@ async Task RunLocalConvertAsync(string path)
     try
     {
         await service.ConvertLocalFileToMp3Async(job);
-        Console.WriteLine($"\nListo -> {job.OutputFilePath}");
+        Console.WriteLine($"\nDone -> {job.OutputFilePath}");
     }
     catch (DownloadServiceException ex)
     {

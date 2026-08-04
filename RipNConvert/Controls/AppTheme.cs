@@ -2,7 +2,7 @@ using System.Windows.Media;
 
 namespace RipNConvert.Controls;
 
-/// <summary>Paleta oscura con barra lateral (inspirada en apps tipo OmniGet). Única fuente de verdad para C# y XAML (x:Static).</summary>
+/// <summary>Dark palette with a sidebar (inspired by apps like OmniGet). Single source of truth for both C# and XAML (x:Static).</summary>
 public static class AppTheme
 {
     public static readonly Brush SidebarBackground = Freeze(0x18, 0x18, 0x1B);

@@ -9,17 +9,17 @@ namespace RipNConvert.ViewModels;
 
 public record ResolutionOption(int? Height, string Label)
 {
-    // El ComboBox retro dibuja el elemento seleccionado con SelectionBoxItem.ToString(), no con DisplayMemberPath.
+    // The custom ComboBox template renders the selected item via SelectionBoxItem.ToString(), not DisplayMemberPath.
     public override string ToString() => Label;
 }
 
 public enum AppPage
 {
-    Descargar,
-    Convertir,
-    Historial,
-    Configuracion,
-    AcercaDe,
+    Download,
+    Convert,
+    History,
+    Settings,
+    About,
 }
 
 public partial class MainViewModel : ObservableObject
@@ -38,7 +38,7 @@ public partial class MainViewModel : ObservableObject
     private bool isPreparingTools = true;
 
     [ObservableProperty]
-    private string preparingStatus = "Preparando...";
+    private string preparingStatus = "Preparing...";
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AnalyzeCommand))]
@@ -90,18 +90,18 @@ public partial class MainViewModel : ObservableObject
     public string SelectedLocalFileName => string.IsNullOrEmpty(SelectedLocalFilePath) ? "" : Path.GetFileName(SelectedLocalFilePath);
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDescargarPage))]
-    [NotifyPropertyChangedFor(nameof(IsConvertirPage))]
-    [NotifyPropertyChangedFor(nameof(IsHistorialPage))]
-    [NotifyPropertyChangedFor(nameof(IsConfiguracionPage))]
-    [NotifyPropertyChangedFor(nameof(IsAcercaDePage))]
-    private AppPage currentPage = AppPage.Descargar;
+    [NotifyPropertyChangedFor(nameof(IsDownloadPage))]
+    [NotifyPropertyChangedFor(nameof(IsConvertPage))]
+    [NotifyPropertyChangedFor(nameof(IsHistoryPage))]
+    [NotifyPropertyChangedFor(nameof(IsSettingsPage))]
+    [NotifyPropertyChangedFor(nameof(IsAboutPage))]
+    private AppPage currentPage = AppPage.Download;
 
-    public bool IsDescargarPage => CurrentPage == AppPage.Descargar;
-    public bool IsConvertirPage => CurrentPage == AppPage.Convertir;
-    public bool IsHistorialPage => CurrentPage == AppPage.Historial;
-    public bool IsConfiguracionPage => CurrentPage == AppPage.Configuracion;
-    public bool IsAcercaDePage => CurrentPage == AppPage.AcercaDe;
+    public bool IsDownloadPage => CurrentPage == AppPage.Download;
+    public bool IsConvertPage => CurrentPage == AppPage.Convert;
+    public bool IsHistoryPage => CurrentPage == AppPage.History;
+    public bool IsSettingsPage => CurrentPage == AppPage.Settings;
+    public bool IsAboutPage => CurrentPage == AppPage.About;
 
     [RelayCommand]
     private void NavigateTo(AppPage page) => CurrentPage = page;
@@ -151,7 +151,7 @@ public partial class MainViewModel : ObservableObject
             var info = await _downloadService.GetVideoInfoAsync(UrlInput.Trim());
             CurrentVideo = info;
 
-            var options = new ObservableCollection<ResolutionOption> { new(null, "Mejor calidad disponible") };
+            var options = new ObservableCollection<ResolutionOption> { new(null, "Best available quality") };
             foreach (var height in CandidateResolutions.Where(h => info.AvailableVideoHeights.Contains(h)))
                 options.Add(new ResolutionOption(height, $"{height}p"));
 
@@ -195,7 +195,7 @@ public partial class MainViewModel : ObservableObject
         _ = ProcessQueueAsync();
     }
 
-    /// <summary>Añade un MP4 local (arrastrado sobre la ventana, o elegido en la pestaña Convertir) para convertirlo a MP3.</summary>
+    /// <summary>Adds a local MP4 (dropped onto the window, or picked from the Convert tab) to be converted to MP3.</summary>
     public void AddLocalFile(string filePath)
     {
         if (!filePath.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase)) return;
@@ -257,7 +257,7 @@ public partial class MainViewModel : ObservableObject
                 }
                 catch (Exception) when (job.Status is JobStatus.Failed or JobStatus.Canceled)
                 {
-                    // el estado y el mensaje de error ya han quedado guardados en el job; seguimos con el siguiente
+                    // status and error message are already stored on the job; move on to the next one
                 }
             }
         }

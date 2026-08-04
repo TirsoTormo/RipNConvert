@@ -1,61 +1,97 @@
-# RipNConvert
+# RipNConvert 🎵
 
-Pega un enlace de YouTube y sale un MP4 o un MP3. O arrastra un vídeo que ya
-tengas y conviértelo a MP3. Sin cuentas, sin anuncios, sin líos.
+Paste a YouTube link and get an MP4 or MP3. Or drop a video you already have
+on disk and convert it to MP3. A free, open-source Windows desktop app built
+for **personal use** — no cloud, no accounts, no ads.
 
-RipNConvert es una app de escritorio para Windows, gratuita y de código
-abierto, pensada para **uso personal**.
+![RipNConvert screenshot](docs/assets/screenshot-download.png)
 
-![Captura de RipNConvert](landing/assets/screenshot-descargar.png)
+## Tech Stack & Tools 🛠️
 
-## Qué hace
+* Framework: .NET 8 / WPF, MVVM pattern (`CommunityToolkit.Mvvm`)
+* Download engine: [YoutubeDLSharp](https://github.com/Bluegrams/YoutubeDLSharp) (a wrapper around `yt-dlp`)
+* Audio/video processing: `ffmpeg` (downloaded automatically on first launch)
+* UI: hand-built dark theme and controls, no third-party UI framework
+* Packaging: self-contained, single-file executable (`win-x64`)
 
-- **Descargar vídeo** — pega la URL, elige la calidad realmente disponible
-  (2160p a 480p) y descarga el MP4.
-- **Extraer audio** — el mismo vídeo, pero solo el audio en MP3 a 320 / 192 /
-  128 kbps, con carátula y metadatos incrustados.
-- **Convertir un MP4 local** — elige un vídeo desde tu equipo, o arrástralo
-  sobre la ventana, y sale en MP3.
-- **Cola de descargas** — añade varias a la vez, se procesan en orden, y
-  puedes cancelar la que esté en curso.
-- **Historial** — consulta lo que ya has descargado o convertido.
+## Features ⚡
 
-## Descargar
+* **Download video** — paste a URL, pick from the resolutions actually
+  available (2160p down to 480p), and download the MP4.
+* **Extract audio** — the same video, audio-only, as an MP3 at 320 / 192 /
+  128 kbps, with embedded cover art and metadata.
+* **Convert a local MP4** — pick a file from your computer, or drag it onto
+  the window, and it comes out as MP3.
+* **Download queue** — queue up several jobs at once, they process in order,
+  cancel the one currently running.
+* **History** — see what you've already downloaded or converted.
+* **Zero telemetry** — everything runs locally; nothing is collected or sent
+  anywhere.
 
-La última versión compilada (`RipNConvert.exe`) está en la sección
-[Releases](../../releases) de este repositorio. No hace falta instalar nada:
-al abrirlo por primera vez descarga automáticamente `yt-dlp` y `ffmpeg` junto
-al ejecutable.
+## Building Process & What I Learned 🧠
 
-## Stack
+* **Why I built this:** every existing yt-dlp GUI I tried was either
+  ad-supported, bundled unrelated features I didn't want, or didn't feel
+  native on Windows. I wanted a small, single-purpose tool that just
+  downloads/converts and gets out of the way — and a reason to build a real
+  WPF app with a fully custom look instead of relying on a UI toolkit.
+* **Challenges faced:** building a fully custom window chrome (no native
+  title bar) while keeping dragging, snapping and the taskbar behaving
+  correctly, using `WindowChrome` instead of fighting `WindowStyle="None"`
+  by hand; turning raw `yt-dlp` failures into specific, human-readable
+  messages (private video, invalid URL, no connection) instead of a generic
+  crash; and a real bug where a network timeout inside `HttpClient` threw the
+  same `OperationCanceledException` as a genuine user cancellation — treating
+  them the same was silently swallowing real failures as if they were just a
+  canceled action.
+* **Key learnings:** WPF's property-value precedence between a local
+  `Binding` and a `Style.Triggers` `Setter` (a local value always wins, so a
+  trigger meant to override it silently does nothing unless the base value
+  also lives inside the `Style`); and the practical side of publishing a
+  self-contained, single-file WPF app that still needs to shell out to
+  external tools it downloads next to itself at runtime.
 
-- .NET 8 / WPF, patrón MVVM (CommunityToolkit.Mvvm)
-- [YoutubeDLSharp](https://github.com/Bluegrams/YoutubeDLSharp) como wrapper
-  de yt-dlp
-- `Clipwave.Core` — toda la lógica de descarga/conversión, sin ninguna
-  referencia a WPF
-- Estilos e íconos propios (sin frameworks de UI de terceros)
+## How to Run / Usage 💻
 
-## Compilar desde el código
+Download the latest `RipNConvert.exe` from [Releases](../../releases) — no
+installation needed, just run it.
+
+Or build it from source:
 
 ```
+# Clone the repository
+git clone https://github.com/TirsoTormo/RipNConvert.git
+cd RipNConvert
+
+# Build and run
 dotnet build RipNConvert.sln
 dotnet run --project RipNConvert
 ```
 
-Requiere el SDK de .NET 8 y Windows (usa WPF).
+Requires the .NET 8 SDK and Windows (it's a WPF app). On first launch it
+downloads `yt-dlp` and `ffmpeg` next to the executable automatically.
 
-## Términos de uso y licencia
-
-- [TERMS.md](TERMS.md) — uso personal, responsabilidad sobre el contenido
-  descargado, herramientas de terceros.
-- [LICENSE](LICENSE) — licencia MIT.
-
-## Estructura del repositorio
+## Project Structure 📁
 
 ```
-RipNConvert.Core/     Servicios y modelos (sin WPF)
-RipNConvert/           App WPF (ViewModels, Views, Controls, Estilos)
-RipNConvert.ConsoleTest/  Test de consola del servicio de descarga
-landing/               Página web del proyecto
+RipNConvert.Core/         Services and models — no WPF reference
+RipNConvert/               WPF app (ViewModels, Views, Controls, Styles)
+RipNConvert.ConsoleTest/   Console smoke test for the download service
+docs/                      Project website (GitHub Pages)
 ```
+
+## Security 🔒
+
+* No telemetry, no analytics, no data collection of any kind — everything
+  runs locally on your machine.
+* The only binaries downloaded (`yt-dlp`, `ffmpeg`) come from their official
+  sources via YoutubeDLSharp's built-in downloader — nothing custom or
+  third-party-hosted.
+* Settings (destination folder) are stored locally at
+  `%AppData%\RipNConvert\settings.json`. Nothing is ever sent externally.
+
+## Terms of Use & License
+
+* [TERMS.md](TERMS.md) — personal use, your responsibility for downloaded
+  content, third-party tool notices.
+* [LICENSE](LICENSE) — MIT license.

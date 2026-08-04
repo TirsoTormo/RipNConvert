@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RipNConvert — pega el enlace, sale la canción</title>
-<meta name="description" content="RipNConvert descarga vídeo y audio de YouTube, y convierte tus MP4 locales a MP3. Software libre, para uso personal.">
+<title>RipNConvert — paste the link, out comes the song</title>
+<meta name="description" content="RipNConvert downloads video and audio from YouTube, and converts your local MP4 files to MP3. Free and open source, built for personal use.">
 <link rel="icon" href="assets/mascot.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,6 +20,7 @@
     --text-faint: #5c5c63;
     --accent: #3b82f6;
     --accent-bright: #60a5fa;
+    --accent-purple: #8b5cf6;
     --mascot-green: #4fbf7a;
     --mascot-green-dim: rgba(79, 191, 122, 0.16);
 
@@ -71,9 +72,11 @@
   }
   .brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
   .brand img { width: 26px; height: 26px; border-radius: 7px; object-fit: cover; }
+  .nav-right { display: flex; align-items: center; gap: 28px; }
   nav.top .links { display: flex; gap: 28px; font-size: 13px; color: var(--text-secondary); }
   nav.top .links a { text-decoration: none; transition: color .15s ease; }
   nav.top .links a:hover, nav.top .links a:focus-visible { color: var(--text-primary); }
+  .nav-cta { padding: 8px 16px !important; font-size: 13px !important; }
 
   /* ============ Hero ============ */
   .hero {
@@ -121,7 +124,12 @@
     letter-spacing: -0.02em;
     margin: 0 0 20px;
   }
-  h1.headline .accent { color: var(--accent-bright); }
+  h1.headline .accent {
+    background: linear-gradient(90deg, var(--accent-bright), var(--accent-purple));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 
   .sub {
     font-size: 17px;
@@ -161,6 +169,13 @@
     pointer-events: none;
     z-index: 1;
   }
+  .hero-glow::after {
+    content: "";
+    position: absolute;
+    top: 40px; left: 60%;
+    width: 500px; height: 400px;
+    background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.12), transparent 65%);
+  }
 
   /* ============ Screenshot ============ */
   .shot-section { padding: 20px 0 96px; }
@@ -180,6 +195,25 @@
   }
   .shot-chrome span { width: 9px; height: 9px; border-radius: 50%; background: var(--surface-line); }
   .shot-frame img { width: 100%; display: block; }
+
+  .shot-gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+  }
+  .shot-gallery figure { margin: 0; }
+  .shot-gallery figcaption {
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-faint);
+    text-align: center;
+  }
+
+  @media (max-width: 640px) {
+    .shot-gallery { grid-template-columns: 1fr; }
+  }
 
   /* ============ Tracklist (features) ============ */
   .tracklist { padding: 40px 0 96px; }
@@ -244,6 +278,42 @@
     white-space: nowrap;
   }
 
+  /* ============ FAQ ============ */
+  .faq { padding: 20px 0 96px; }
+  .faq-item {
+    border-top: 1px solid var(--surface-line);
+  }
+  .faq-item:last-child { border-bottom: 1px solid var(--surface-line); }
+  .faq-item summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 20px 4px;
+    font-family: var(--body);
+    font-weight: 600;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after {
+    content: "+";
+    font-family: var(--mono);
+    font-size: 18px;
+    color: var(--text-faint);
+    flex-shrink: 0;
+    transition: transform .15s ease;
+  }
+  .faq-item[open] summary::after { transform: rotate(45deg); }
+  .faq-item p {
+    margin: 0;
+    padding: 0 4px 20px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    max-width: 640px;
+  }
+
   /* ============ Open source ============ */
   .oss { padding: 20px 0 100px; }
   .oss-card {
@@ -298,9 +368,13 @@
 <nav class="top">
   <div class="wrap">
     <div class="brand"><img src="assets/mascot.jpg" alt=""> RipNConvert</div>
-    <div class="links">
-      <a href="#como-funciona">Qué hace</a>
-      <a href="#codigo-abierto">Código abierto</a>
+    <div class="nav-right">
+      <div class="links">
+        <a href="#features">Features</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/TirsoTormo/RipNConvert">GitHub</a>
+      </div>
+      <a class="btn btn-primary nav-cta" href="https://github.com/TirsoTormo/RipNConvert/releases">Download</a>
     </div>
   </div>
 </nav>
@@ -308,18 +382,18 @@
 <header class="hero">
   <div class="hero-glow" aria-hidden="true"></div>
   <div class="wrap">
-    <span class="eyebrow">v0.1 · gratis y de código abierto</span>
+    <span class="eyebrow">v0.1 · free and open source</span>
 
     <div class="mascot-frame">
-      <img src="assets/mascot.jpg" alt="Mascota de RipNConvert: un personaje con gafas de sol verdes">
+      <img src="assets/mascot.jpg" alt="RipNConvert mascot: a character wearing green sunglasses">
     </div>
 
-    <h1 class="headline">Pega el enlace.<br>Sale la <span class="accent">canción</span>.</h1>
-    <p class="sub">RipNConvert descarga vídeo y audio de YouTube en MP4 o MP3, y convierte los MP4 que ya tienes en el disco. Sin cuentas, sin anuncios, sin líos.</p>
+    <h1 class="headline">Paste the link.<br>Out comes the <span class="accent">song</span>.</h1>
+    <p class="sub">RipNConvert downloads video and audio from YouTube as MP4 or MP3, and converts the MP4 files you already have on disk. No accounts, no ads, no hassle.</p>
 
     <div class="cta-row">
-      <a class="btn btn-primary" href="#codigo-abierto">Ver en GitHub</a>
-      <a class="btn btn-ghost" href="#como-funciona">Qué hace</a>
+      <a class="btn btn-primary" href="https://github.com/TirsoTormo/RipNConvert/releases">Download for Windows</a>
+      <a class="btn btn-ghost" href="#features">See what it does</a>
     </div>
   </div>
 </header>
@@ -328,23 +402,40 @@
   <div class="wrap">
     <div class="shot-frame">
       <div class="shot-chrome"><span></span><span></span><span></span></div>
-      <img src="assets/screenshot-descargar.png" alt="Captura de RipNConvert mostrando la pestaña Descargar con un vídeo analizado">
+      <img src="assets/screenshot-download.png" alt="RipNConvert screenshot showing the Download tab with an analyzed video">
+    </div>
+
+    <div class="shot-gallery">
+      <figure>
+        <div class="shot-frame">
+          <div class="shot-chrome"><span></span><span></span><span></span></div>
+          <img src="assets/screenshot-convert.png" alt="RipNConvert screenshot showing the Convert tab with a local MP4 file selected">
+        </div>
+        <figcaption>Convert — turn a local MP4 into MP3</figcaption>
+      </figure>
+      <figure>
+        <div class="shot-frame">
+          <div class="shot-chrome"><span></span><span></span><span></span></div>
+          <img src="assets/screenshot-about.png" alt="RipNConvert screenshot showing the About tab with license and terms of use">
+        </div>
+        <figcaption>About — open source, MIT licensed</figcaption>
+      </figure>
     </div>
   </div>
 </section>
 
-<section class="tracklist" id="como-funciona">
+<section class="tracklist" id="features">
   <div class="wrap">
     <div class="section-head">
-      <div class="kicker">Qué hace</div>
-      <h2>Todo lo que necesitas de un ripper, nada más.</h2>
+      <div class="kicker">Features</div>
+      <h2>Everything you need from a ripper, nothing you don't.</h2>
     </div>
 
     <div class="track">
       <div class="track-num">01</div>
       <div class="track-body">
-        <h3>Descargar vídeo</h3>
-        <p>Pega la URL, elige la calidad realmente disponible (2160p a 480p) y descarga el MP4.</p>
+        <h3>Download video</h3>
+        <p>Paste the URL, pick from the resolutions actually available (2160p down to 480p), and download the MP4.</p>
       </div>
       <div class="track-tag">.mp4</div>
     </div>
@@ -352,8 +443,8 @@
     <div class="track">
       <div class="track-num">02</div>
       <div class="track-body">
-        <h3>Extraer audio</h3>
-        <p>El mismo vídeo, pero solo el audio en MP3 a 320 / 192 / 128 kbps, con carátula y metadatos.</p>
+        <h3>Extract audio</h3>
+        <p>The same video, audio-only, as an MP3 at 320 / 192 / 128 kbps, with embedded cover art and metadata.</p>
       </div>
       <div class="track-tag">.mp3</div>
     </div>
@@ -361,8 +452,8 @@
     <div class="track">
       <div class="track-num">03</div>
       <div class="track-body">
-        <h3>Convertir un MP4 local</h3>
-        <p>¿Ya tienes el vídeo? Elígelo desde tu equipo o arrástralo sobre la ventana y sale en MP3.</p>
+        <h3>Convert a local MP4</h3>
+        <p>Already have the video? Pick it from your computer or drag it onto the window, and it comes out as MP3.</p>
       </div>
       <div class="track-tag">local</div>
     </div>
@@ -370,22 +461,52 @@
     <div class="track">
       <div class="track-num">04</div>
       <div class="track-body">
-        <h3>Cola de descargas</h3>
-        <p>Añade varias a la vez, se procesan en orden y puedes cancelar la que esté en curso.</p>
+        <h3>Download queue</h3>
+        <p>Queue up several jobs at once, they process in order, and you can cancel the one currently running.</p>
       </div>
       <div class="track-tag">batch</div>
     </div>
   </div>
 </section>
 
-<section class="oss" id="codigo-abierto">
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">FAQ</div>
+      <h2>Good to know before you install it.</h2>
+    </div>
+
+    <details class="faq-item" open>
+      <summary>Is RipNConvert free?</summary>
+      <p>Yes, completely. No trial, no premium tier, no ads. It's open source under the MIT license.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Why does it download yt-dlp and ffmpeg separately?</summary>
+      <p>RipNConvert doesn't reimplement video extraction or audio encoding — it automates two well-established, actively maintained open-source tools instead. The first time you launch it, it downloads their official binaries next to the app so it always stays current.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Does it collect any data?</summary>
+      <p>No. There's no telemetry, no analytics, no account. Everything — including your settings — stays on your machine.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Is downloading videos legal?</summary>
+      <p>It depends on the content and the source site's terms of service. RipNConvert is a tool, not a license to redistribute copyrighted material — you're responsible for what you do with it. See <a href="https://github.com/TirsoTormo/RipNConvert/blob/main/TERMS.md">TERMS.md</a>.</p>
+    </details>
+    <details class="faq-item">
+      <summary>What platforms does it support?</summary>
+      <p>Windows only for now — it's a native WPF desktop app. Since it's built on yt-dlp, it works with most sites yt-dlp supports, not just YouTube.</p>
+    </details>
+  </div>
+</section>
+
+<section class="oss">
   <div class="wrap">
     <div class="oss-card">
       <div>
-        <h2>Software libre, de verdad.</h2>
-        <p>RipNConvert se publica en GitHub bajo licencia MIT: úsalo, léelo, cámbialo y compártelo como quieras. Construido con .NET, WPF, yt-dlp y ffmpeg.</p>
+        <h2>Actually free software.</h2>
+        <p>RipNConvert is published on GitHub under the MIT license: use it, read it, change it, share it however you like. Built with .NET, WPF, yt-dlp, and ffmpeg.</p>
       </div>
-      <div class="license-badge"><span class="big">MIT</span>licencia</div>
+      <div class="license-badge"><span class="big">MIT</span>license</div>
     </div>
   </div>
 </section>
@@ -393,7 +514,7 @@
 <footer>
   <div class="wrap">
     <div class="brand-mini"><img src="assets/mascot.jpg" alt=""> RipNConvert</div>
-    <div class="fine-print">Herramienta de uso personal. Respeta los derechos de autor del contenido que descargues.</div>
+    <div class="fine-print">Built for personal use. Respect the copyright of whatever you download.</div>
   </div>
 </footer>
 

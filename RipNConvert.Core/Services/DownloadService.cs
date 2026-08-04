@@ -7,8 +7,8 @@ using YoutubeDLSharp.Options;
 namespace RipNConvert.Core.Services;
 
 /// <summary>
-/// Toda la interacción con yt-dlp y ffmpeg: analizar vídeos, descargar MP4/MP3
-/// y convertir archivos locales. Sin ninguna referencia a WPF.
+/// All interaction with yt-dlp and ffmpeg: analyzing videos, downloading MP4/MP3,
+/// and converting local files. No reference to WPF whatsoever.
 /// </summary>
 public class DownloadService
 {
@@ -39,28 +39,28 @@ public class DownloadService
         };
     }
 
-    /// <summary>Descarga yt-dlp.exe / ffmpeg.exe a la carpeta tools/ si faltan.</summary>
+    /// <summary>Downloads yt-dlp.exe / ffmpeg.exe into the tools/ folder if they're missing.</summary>
     public async Task EnsureToolsAsync(IProgress<string>? statusProgress = null, CancellationToken ct = default)
     {
         try
         {
             if (!File.Exists(YtDlpPath))
             {
-                statusProgress?.Report("Descargando yt-dlp...");
+                statusProgress?.Report("Downloading yt-dlp...");
                 await Utils.DownloadYtDlp(_toolsDir);
             }
             if (!File.Exists(FFmpegPath))
             {
-                statusProgress?.Report("Descargando ffmpeg...");
+                statusProgress?.Report("Downloading ffmpeg...");
                 await Utils.DownloadFFmpeg(_toolsDir);
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
-            // TaskCanceledException también salta en timeouts de red (no solo al cancelar el ct del llamante),
-            // así que solo dejamos pasar la excepción "en crudo" si el ct del llamante fue realmente cancelado.
+            // TaskCanceledException also fires on network timeouts (not just when the caller's ct is
+            // canceled), so we only let the exception through "raw" if the caller's ct was truly canceled.
             throw new DownloadServiceException(
-                "No se han podido descargar yt-dlp/ffmpeg. Comprueba tu conexión a Internet.", ex);
+                "Couldn't download yt-dlp/ffmpeg. Check your Internet connection.", ex);
         }
     }
 
@@ -151,12 +151,12 @@ public class DownloadService
         });
     }
 
-    /// <summary>Convierte un MP4 local a MP3 usando ffmpeg directamente (sin pasar por yt-dlp).</summary>
+    /// <summary>Converts a local MP4 to MP3 using ffmpeg directly (without going through yt-dlp).</summary>
     public async Task ConvertLocalFileToMp3Async(DownloadJob job, CancellationToken ct = default)
     {
         RequireTools();
         if (!File.Exists(job.LocalFilePath))
-            throw new DownloadServiceException($"No se encuentra el archivo: {job.LocalFilePath}");
+            throw new DownloadServiceException($"File not found: {job.LocalFilePath}");
 
         var fileName = Utils.Sanitize(Path.GetFileNameWithoutExtension(job.LocalFilePath!));
         var outputPath = Path.Combine(job.DestinationFolder, $"{fileName}.mp3");
@@ -200,11 +200,11 @@ public class DownloadService
         }
         catch (Exception ex)
         {
-            // Incluye OperationCanceledException/TaskCanceledException que NO vienen de un cancel real
-            // (p.ej. timeouts internos de HttpClient), para no perderlas como excepciones sin capturar.
+            // Covers OperationCanceledException/TaskCanceledException that do NOT come from a real
+            // cancellation (e.g. internal HttpClient timeouts), so they don't slip through unhandled.
             job.Status = JobStatus.Failed;
             job.ErrorMessage = ex.Message;
-            throw new DownloadServiceException($"Error inesperado: {ex.Message}", ex);
+            throw new DownloadServiceException($"Unexpected error: {ex.Message}", ex);
         }
         finally
         {
@@ -262,19 +262,19 @@ public class DownloadService
         }
 
         if (process.ExitCode != 0)
-            throw new DownloadServiceException("ffmpeg no ha podido convertir el archivo.");
+            throw new DownloadServiceException("ffmpeg couldn't convert the file.");
     }
 
     private void RequireTools()
     {
         if (!ToolsReady)
-            throw new DownloadServiceException("yt-dlp o ffmpeg no están disponibles. Reinicia la aplicación para descargarlos.");
+            throw new DownloadServiceException("yt-dlp or ffmpeg aren't available. Restart the app to download them.");
     }
 
     private static void TryKill(Process process)
     {
         try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
-        catch { /* el proceso ya pudo haber terminado */ }
+        catch { /* the process may have already exited */ }
     }
 
     private static TimeSpan ParseTimestamp(Match m) =>
@@ -292,17 +292,17 @@ public class DownloadService
         var joined = errorOutput is { Length: > 0 } ? string.Join(Environment.NewLine, errorOutput) : "";
 
         if (joined.Contains("Private video", StringComparison.OrdinalIgnoreCase))
-            return "El vídeo es privado y no se puede descargar.";
+            return "This video is private and can't be downloaded.";
         if (joined.Contains("Unsupported URL", StringComparison.OrdinalIgnoreCase) || joined.Contains("is not a valid URL", StringComparison.OrdinalIgnoreCase))
-            return $"'{url}' no es una URL de vídeo válida.";
+            return $"'{url}' is not a valid video URL.";
         if (joined.Contains("Video unavailable", StringComparison.OrdinalIgnoreCase))
-            return "El vídeo no está disponible.";
+            return "This video is unavailable.";
         if (joined.Contains("Unable to download webpage", StringComparison.OrdinalIgnoreCase)
             || joined.Contains("getaddrinfo failed", StringComparison.OrdinalIgnoreCase)
             || joined.Contains("Failed to resolve", StringComparison.OrdinalIgnoreCase)
             || joined.Contains("Network is unreachable", StringComparison.OrdinalIgnoreCase))
-            return "No hay conexión a Internet o el servicio no responde.";
+            return "No Internet connection, or the service isn't responding.";
 
-        return string.IsNullOrWhiteSpace(joined) ? "Error desconocido al procesar el vídeo." : joined;
+        return string.IsNullOrWhiteSpace(joined) ? "Unknown error while processing the video." : joined;
     }
 }
