@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RipNConvert.Core", "RipNConvert.Core\RipNConvert.Core.csproj", "{AA59455A-2EB7-46E1-A242-FC691CDBF3B1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RipNConvert", "RipNConvert\RipNConvert.csproj", "{FE5F0A70-C4C6-4AE8-BAB6-CE3A6D9543CC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RipNConvert.ConsoleTest", "RipNConvert.ConsoleTest\RipNConvert.ConsoleTest.csproj", "{D0E086DF-F64C-4075-BDD1-BB58D9824075}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{AA59455A-2EB7-46E1-A242-FC691CDBF3B1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AA59455A-2EB7-46E1-A242-FC691CDBF3B1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AA59455A-2EB7-46E1-A242-FC691CDBF3B1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AA59455A-2EB7-46E1-A242-FC691CDBF3B1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FE5F0A70-C4C6-4AE8-BAB6-CE3A6D9543CC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FE5F0A70-C4C6-4AE8-BAB6-CE3A6D9543CC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FE5F0A70-C4C6-4AE8-BAB6-CE3A6D9543CC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FE5F0A70-C4C6-4AE8-BAB6-CE3A6D9543CC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D0E086DF-F64C-4075-BDD1-BB58D9824075}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D0E086DF-F64C-4075-BDD1-BB58D9824075}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D0E086DF-F64C-4075-BDD1-BB58D9824075}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D0E086DF-F64C-4075-BDD1-BB58D9824075}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
