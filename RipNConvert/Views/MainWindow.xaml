@@ -26,6 +26,10 @@
     </Window.Resources>
 
     <Grid>
+        <Grid.LayoutTransform>
+            <ScaleTransform ScaleX="{Binding UiScale}" ScaleY="{Binding UiScale}" />
+        </Grid.LayoutTransform>
+
         <Grid Background="{x:Static controls:AppTheme.ContentBackground}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="38" />
@@ -154,17 +158,36 @@
                     </Grid.RowDefinitions>
 
                     <!-- URL + Analyze -->
-                    <Grid Grid.Row="0" Margin="0,0,0,10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBox Grid.Column="0" Style="{StaticResource SearchTextBox}" Tag="Paste the video URL..."
-                                 Text="{Binding UrlInput, UpdateSourceTrigger=PropertyChanged}"
-                                 IsEnabled="{Binding ToolsReady}" />
-                        <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" Content="Analyze"
-                                Command="{Binding AnalyzeCommand}" />
-                    </Grid>
+                    <StackPanel Grid.Row="0" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Style="{StaticResource SearchTextBox}" Tag="Paste the video URL... (or several, one per line)"
+                                     Text="{Binding UrlInput, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding ToolsReady}" />
+                            <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" Content="Analyze"
+                                    Command="{Binding AnalyzeCommand}" />
+                        </Grid>
+
+                        <Border Margin="0,8,0,0" Padding="10,7" CornerRadius="8" Background="{x:Static controls:AppTheme.SubtleBackground}"
+                                Visibility="{Binding HasClipboardUrlSuggestion, Converter={StaticResource BoolToVis}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Found a link in your clipboard" FontFamily="Segoe UI" FontSize="12"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{x:Static controls:AppTheme.TextSecondary}" />
+                                <Button Grid.Column="1" Content="Use it" FontSize="12" Padding="10,4" Margin="8,0,0,0"
+                                        Command="{Binding UseClipboardUrlCommand}" />
+                                <Button Grid.Column="2" Content="✕" FontSize="11" Width="24" Height="24" Padding="0" Margin="6,0,0,0"
+                                        Command="{Binding DismissClipboardUrlCommand}" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
 
                     <!-- Error banner -->
                     <Border Grid.Row="1" Margin="0,0,0,10" Padding="12,9" CornerRadius="8"
@@ -233,6 +256,87 @@
                                     </ComboBox>
                                 </Grid>
 
+                                <StackPanel Orientation="Horizontal" Margin="0,14,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Trim (optional):" FontFamily="Segoe UI" FontSize="13" VerticalAlignment="Center"
+                                               Foreground="{x:Static controls:AppTheme.TextPrimary}" />
+                                    <TextBox Width="80" Height="30" Margin="10,0,0,0" Tag="mm:ss"
+                                             Text="{Binding TrimStartText, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Text="to" FontFamily="Segoe UI" FontSize="13" Margin="8,0" VerticalAlignment="Center"
+                                               Foreground="{x:Static controls:AppTheme.TextSecondary}" />
+                                    <TextBox Width="80" Height="30" Tag="mm:ss"
+                                             Text="{Binding TrimEndText, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0" VerticalAlignment="Center">
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsMp3Mode}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <Border Background="{x:Static controls:AppTheme.FieldBackground}" CornerRadius="9" Padding="2">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton Style="{StaticResource SegmentedOption}" GroupName="Subtitles" Content="No subtitles"
+                                                         IsChecked="{Binding EmbedSubtitles, Converter={StaticResource InverseBool}}" />
+                                            <RadioButton Style="{StaticResource SegmentedOption}" GroupName="Subtitles" Content="Embed subtitles"
+                                                         IsChecked="{Binding EmbedSubtitles}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <TextBox Width="60" Height="30" Margin="10,0,0,0" Tag="en" ToolTip="Subtitle language code(s), e.g. en or en,es"
+                                             Text="{Binding SubtitleLanguages, UpdateSourceTrigger=PropertyChanged}"
+                                             Visibility="{Binding EmbedSubtitles, Converter={StaticResource BoolToVis}}" />
+                                </StackPanel>
+
+                                <Button Style="{StaticResource PrimaryButton}" Content="Add to queue" Margin="0,14,0,0"
+                                        HorizontalAlignment="Left" Command="{Binding AddToQueueCommand}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Playlist: shown instead of the single-video card above when the analyzed URL is a playlist -->
+                    <Border Grid.Row="2" Margin="0,0,0,14" CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}"
+                            Visibility="{Binding HasPlaylist, Converter={StaticResource BoolToVis}}">
+                        <Grid Margin="16">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="200" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="{Binding CurrentPlaylist.Title}" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="14"
+                                       TextWrapping="Wrap" Foreground="{x:Static controls:AppTheme.TextPrimary}" />
+
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,8,0,8">
+                                <Button Content="Select all" FontSize="12" Padding="10,4" Command="{Binding SelectAllPlaylistItemsCommand}" />
+                                <Button Content="Deselect all" FontSize="12" Padding="10,4" Margin="8,0,0,0" Command="{Binding DeselectAllPlaylistItemsCommand}" />
+                            </StackPanel>
+
+                            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding PlaylistItemOptions}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:PlaylistItemOption}">
+                                            <CheckBox Content="{Binding Title}" IsChecked="{Binding IsSelected}" Margin="0,3"
+                                                      Foreground="{x:Static controls:AppTheme.TextPrimary}" FontFamily="Segoe UI" FontSize="12" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <StackPanel Grid.Row="3" Margin="0,14,0,0">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Trim (optional, applies to every video):" FontFamily="Segoe UI" FontSize="13" VerticalAlignment="Center"
+                                               Foreground="{x:Static controls:AppTheme.TextPrimary}" />
+                                    <TextBox Width="80" Height="30" Margin="10,0,0,0" Tag="mm:ss"
+                                             Text="{Binding TrimStartText, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Text="to" FontFamily="Segoe UI" FontSize="13" Margin="8,0" VerticalAlignment="Center"
+                                               Foreground="{x:Static controls:AppTheme.TextSecondary}" />
+                                    <TextBox Width="80" Height="30" Tag="mm:ss"
+                                             Text="{Binding TrimEndText, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
                                 <Button Style="{StaticResource PrimaryButton}" Content="Add to queue" Margin="0,14,0,0"
                                         HorizontalAlignment="Left" Command="{Binding AddToQueueCommand}" />
                             </StackPanel>
@@ -254,12 +358,12 @@
                 <Grid Grid.Column="1" Margin="20,18,20,16"
                       Visibility="{Binding IsConvertPage, Converter={StaticResource BoolToVis}}">
                     <StackPanel VerticalAlignment="Top">
-                        <TextBlock Text="Convert MP4 to MP3" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="16"
+                        <TextBlock Text="Convert video to MP3" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="16"
                                    Margin="0,0,0,14" Foreground="{x:Static controls:AppTheme.TextPrimary}" />
 
                         <Border CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}" Padding="16">
                             <StackPanel>
-                                <TextBlock Text="Choose an MP4 file from your computer, or drag it onto the window."
+                                <TextBlock Text="Choose a video file (MP4, MKV, WEBM, AVI, MOV, M4V) from your computer, or drag it onto the window."
                                            FontFamily="Segoe UI" FontSize="13" TextWrapping="Wrap"
                                            Foreground="{x:Static controls:AppTheme.TextPrimary}" />
 
@@ -299,6 +403,17 @@
                                               SelectedItem="{Binding SelectedBitrate}" />
                                 </StackPanel>
 
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Trim (optional):" FontFamily="Segoe UI" FontSize="13" VerticalAlignment="Center"
+                                               Foreground="{x:Static controls:AppTheme.TextPrimary}" />
+                                    <TextBox Width="80" Height="30" Margin="10,0,0,0" Tag="mm:ss"
+                                             Text="{Binding TrimStartText, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Text="to" FontFamily="Segoe UI" FontSize="13" Margin="8,0" VerticalAlignment="Center"
+                                               Foreground="{x:Static controls:AppTheme.TextSecondary}" />
+                                    <TextBox Width="80" Height="30" Tag="mm:ss"
+                                             Text="{Binding TrimEndText, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+
                                 <Button Style="{StaticResource PrimaryButton}" Content="Convert to MP3" Margin="0,16,0,0"
                                         HorizontalAlignment="Left" Command="{Binding ConvertLocalCommand}" />
                             </StackPanel>
@@ -309,13 +424,18 @@
                 <!-- ===================== Page: History ===================== -->
                 <Grid Grid.Column="1" Margin="20,18,20,16"
                       Visibility="{Binding IsHistoryPage, Converter={StaticResource BoolToVis}}">
-                    <Border CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}" Margin="0,0,0,6">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="History" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
+                            <TextBlock Grid.Row="0" Text="Queue" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
                                        Margin="16,12" Foreground="{x:Static controls:AppTheme.TextPrimary}" />
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <ItemsControl ItemsSource="{Binding Queue}" Margin="12,0,12,12">
@@ -346,14 +466,72 @@
                                                                    FontFamily="Segoe UI" FontSize="11"
                                                                    Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}"
                                                                    TextWrapping="Wrap" Margin="0,4,0,0" />
+                                                        <Button Content="Open folder" HorizontalAlignment="Left" Margin="0,6,0,0"
+                                                                FontSize="11" Padding="0" Background="Transparent" BorderThickness="0"
+                                                                Foreground="{x:Static controls:AppTheme.TextSecondary}" Cursor="Hand"
+                                                                Visibility="{Binding HasOutputFile, Converter={StaticResource BoolToVis}}"
+                                                                Command="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                CommandParameter="{Binding}" />
                                                     </StackPanel>
 
-                                                    <Button Grid.Column="1" Content="✕" VerticalAlignment="Top" Width="22" Height="22" Padding="0"
-                                                            FontSize="11"
-                                                            Visibility="{Binding CanCancel, Converter={StaticResource BoolToVis}}"
-                                                            Command="{Binding DataContext.CancelJobCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                            CommandParameter="{Binding}" />
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                                                        <Button Content="⏸" Width="22" Height="22" Padding="0" FontSize="11" Margin="0,0,4,0"
+                                                                ToolTip="Pause"
+                                                                Visibility="{Binding CanPause, Converter={StaticResource BoolToVis}}"
+                                                                Command="{Binding DataContext.PauseJobCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                CommandParameter="{Binding}" />
+                                                        <Button Content="▶" Width="22" Height="22" Padding="0" FontSize="11" Margin="0,0,4,0"
+                                                                ToolTip="Resume"
+                                                                Visibility="{Binding CanResume, Converter={StaticResource BoolToVis}}"
+                                                                Command="{Binding DataContext.ResumeJobCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                CommandParameter="{Binding}" />
+                                                        <Button Content="✕" Width="22" Height="22" Padding="0" FontSize="11"
+                                                                ToolTip="Cancel"
+                                                                Visibility="{Binding CanCancel, Converter={StaticResource BoolToVis}}"
+                                                                Command="{Binding DataContext.CancelJobCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                CommandParameter="{Binding}" />
+                                                    </StackPanel>
                                                 </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="1" CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}" Margin="0,6,0,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="16,10,16,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="History" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
+                                           VerticalAlignment="Center" Foreground="{x:Static controls:AppTheme.TextPrimary}" />
+                                <TextBox Grid.Column="1" Width="200" HorizontalAlignment="Right" Tag="Search history..."
+                                         Text="{Binding HistorySearchText, UpdateSourceTrigger=PropertyChanged}" />
+                            </Grid>
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <ItemsControl ItemsSource="{Binding FilteredHistory}" Margin="12,0,12,12">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type models:HistoryEntry}">
+                                            <Border Background="{x:Static controls:AppTheme.SubtleBackground}" CornerRadius="8" Margin="0,0,0,6" Padding="12,10">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Title}" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
+                                                               TextTrimming="CharacterEllipsis" Foreground="{x:Static controls:AppTheme.TextPrimary}" />
+                                                    <TextBlock Text="{Binding CompletedAtLocal}" FontFamily="Segoe UI" FontSize="11" Margin="0,4,0,0"
+                                                               Foreground="{x:Static controls:AppTheme.TextSecondary}" />
+                                                    <Button Content="Open folder" HorizontalAlignment="Left" Margin="0,6,0,0"
+                                                            FontSize="11" Padding="0" Background="Transparent" BorderThickness="0"
+                                                            Foreground="{x:Static controls:AppTheme.TextSecondary}" Cursor="Hand"
+                                                            Command="{Binding DataContext.OpenHistoryFolderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}" />
+                                                </StackPanel>
                                             </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
@@ -366,7 +544,8 @@
                 <!-- ===================== Page: Settings ===================== -->
                 <Grid Grid.Column="1" Margin="20,18,20,16"
                       Visibility="{Binding IsSettingsPage, Converter={StaticResource BoolToVis}}">
-                    <StackPanel VerticalAlignment="Top">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel VerticalAlignment="Top" Margin="0,0,10,0">
                         <TextBlock Text="Settings" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="16"
                                    Margin="0,0,0,14" Foreground="{x:Static controls:AppTheme.TextPrimary}" />
 
@@ -388,13 +567,137 @@
                                         Command="{Binding BrowseDestinationCommand}" />
                             </Grid>
                         </Border>
+
+                        <Border CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}" Padding="16" Margin="0,10,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Download tools (yt-dlp / ffmpeg)" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
+                                               Foreground="{x:Static controls:AppTheme.TextPrimary}" />
+                                    <TextBlock Text="yt-dlp updates itself automatically every few days. If downloads suddenly stop working, update it manually here." FontFamily="Segoe UI" FontSize="12"
+                                               Margin="0,3,0,8" TextWrapping="Wrap" Foreground="{x:Static controls:AppTheme.TextSecondary}" />
+                                    <TextBlock Text="{Binding ToolsUpdateStatus}" FontFamily="Segoe UI" FontSize="12"
+                                               Foreground="{x:Static controls:AppTheme.TextSecondary}"
+                                               Visibility="{Binding HasToolsUpdateStatus, Converter={StaticResource BoolToVis}}" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="Update tools now" VerticalAlignment="Center"
+                                        Command="{Binding UpdateToolsNowCommand}" IsEnabled="{Binding IsUpdatingTools, Converter={StaticResource InverseBool}}" />
+                            </Grid>
+                        </Border>
+
+                        <TextBlock Text="Accessibility" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="16"
+                                   Margin="0,20,0,14" Foreground="{x:Static controls:AppTheme.TextPrimary}" />
+
+                        <Border CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}" Padding="16">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Interface size" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
+                                               Foreground="{x:Static controls:AppTheme.TextPrimary}" />
+                                    <TextBlock Text="Make everything in the app bigger if text or buttons are hard to read." FontFamily="Segoe UI" FontSize="12"
+                                               Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{x:Static controls:AppTheme.TextSecondary}" />
+                                </StackPanel>
+                                <ComboBox Grid.Column="1" Width="140" Height="30" VerticalAlignment="Center"
+                                          ItemsSource="{Binding AvailableUiScales}"
+                                          SelectedItem="{Binding SelectedUiScale}" />
+                            </Grid>
+                        </Border>
+
+                        <Border CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}" Padding="16" Margin="0,10,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Theme" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
+                                               Foreground="{x:Static controls:AppTheme.TextPrimary}" />
+                                    <TextBlock Text="High contrast maximizes text/background contrast for low vision." FontFamily="Segoe UI" FontSize="12"
+                                               Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{x:Static controls:AppTheme.TextSecondary}" />
+                                </StackPanel>
+                                <ComboBox Grid.Column="1" Width="140" Height="30" VerticalAlignment="Center"
+                                          ItemsSource="{Binding AvailableThemes}"
+                                          SelectedItem="{Binding SelectedTheme}" />
+                            </Grid>
+                        </Border>
+
+                        <TextBlock Text="Network" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="16"
+                                   Margin="0,20,0,14" Foreground="{x:Static controls:AppTheme.TextPrimary}" />
+
+                        <Border CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}" Padding="16">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Automatic update checks" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
+                                               Foreground="{x:Static controls:AppTheme.TextPrimary}" />
+                                    <TextBlock Text="Checks GitHub for a newer RipNConvert version and refreshes yt-dlp on startup. Turn off to avoid any background network use; you can still update manually above." FontFamily="Segoe UI" FontSize="12"
+                                               Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{x:Static controls:AppTheme.TextSecondary}" />
+                                </StackPanel>
+                                <Border Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        Background="{x:Static controls:AppTheme.FieldBackground}" CornerRadius="9" Padding="2">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton Style="{StaticResource SegmentedOption}" GroupName="AutoUpdate" Content="On"
+                                                     IsChecked="{Binding AutoCheckUpdates}" />
+                                        <RadioButton Style="{StaticResource SegmentedOption}" GroupName="AutoUpdate" Content="Off"
+                                                     IsChecked="{Binding AutoCheckUpdates, Converter={StaticResource InverseBool}}" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <Border CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}" Padding="16" Margin="0,10,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Download speed limit" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
+                                               Foreground="{x:Static controls:AppTheme.TextPrimary}" />
+                                    <TextBlock Text="Cap how much bandwidth downloads can use, useful on a shared or metered connection." FontFamily="Segoe UI" FontSize="12"
+                                               Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{x:Static controls:AppTheme.TextSecondary}" />
+                                </StackPanel>
+                                <ComboBox Grid.Column="1" Width="140" Height="30" VerticalAlignment="Center"
+                                          ItemsSource="{Binding AvailableRateLimits}"
+                                          SelectedItem="{Binding SelectedRateLimit}" />
+                            </Grid>
+                        </Border>
+
+                        <TextBlock Text="Advanced" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="16"
+                                   Margin="0,20,0,14" Foreground="{x:Static controls:AppTheme.TextPrimary}" />
+
+                        <Border CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}" Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="Output filename template" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
+                                           Foreground="{x:Static controls:AppTheme.TextPrimary}" />
+                                <TextBlock FontFamily="Segoe UI" FontSize="12" Margin="0,3,0,8" TextWrapping="Wrap"
+                                           Foreground="{x:Static controls:AppTheme.TextSecondary}">
+                                    Controls how downloaded files are named. Uses
+                                    <Run FontFamily="Consolas" Text="yt-dlp" /> template syntax, e.g.
+                                    <Run FontFamily="Consolas" Text="%(uploader)s - %(title)s.%(ext)s" />. Leave as
+                                    default if unsure.
+                                </TextBlock>
+                                <TextBox Text="{Binding OutputFileTemplate, UpdateSourceTrigger=LostFocus}" FontFamily="Consolas" />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
+                    </ScrollViewer>
                 </Grid>
 
                 <!-- ===================== Page: About ===================== -->
                 <Grid Grid.Column="1" Margin="20,18,20,16"
                       Visibility="{Binding IsAboutPage, Converter={StaticResource BoolToVis}}">
-                    <StackPanel VerticalAlignment="Top">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel VerticalAlignment="Top" Margin="0,0,10,0">
                         <StackPanel Orientation="Horizontal">
                             <Border Width="64" Height="64" CornerRadius="14" ClipToBounds="True">
                                 <Image Source="/Assets/logo_square.png" Stretch="UniformToFill" />
@@ -402,16 +705,44 @@
                             <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="RipNConvert" FontFamily="Segoe UI" FontWeight="Bold" FontSize="22"
                                            Foreground="{x:Static controls:AppTheme.TextPrimary}" />
-                                <TextBlock Text="version 0.1" FontFamily="Segoe UI" FontSize="12" Margin="0,2,0,0"
+                                <TextBlock Text="{Binding AppVersionLabel}" FontFamily="Segoe UI" FontSize="12" Margin="0,2,0,0"
                                            Foreground="{x:Static controls:AppTheme.TextSecondary}" />
                             </StackPanel>
                         </StackPanel>
 
-                        <TextBlock Text="Download video and audio from YouTube, and convert your local MP4 files to MP3."
-                                   FontFamily="Segoe UI" FontSize="13" Margin="0,16,0,0"
+                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                            <Button Content="⭐ Star on GitHub" Command="{Binding OpenUrlCommand}"
+                                    CommandParameter="https://github.com/TirsoTormo/RipNConvert" />
+                            <Button Content="Report an issue" Margin="8,0,0,0" Command="{Binding OpenUrlCommand}"
+                                    CommandParameter="https://github.com/TirsoTormo/RipNConvert/issues" />
+                        </StackPanel>
+
+                        <Border CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}" Padding="16" Margin="0,16,0,0"
+                                Visibility="{Binding HasAvailableUpdate, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <TextBlock FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
+                                           Foreground="{x:Static controls:AppTheme.TextPrimary}">
+                                    <Run Text="Update available: " /><Run Text="{Binding AvailableUpdate.TagName, Mode=OneWay}" />
+                                </TextBlock>
+                                <ProgressBar Height="6" Margin="0,8,0,8" Minimum="0" Maximum="100"
+                                             Value="{Binding UpdateProgressPercent, Mode=OneWay}"
+                                             Visibility="{Binding IsUpdating, Converter={StaticResource BoolToVis}}" />
+                                <TextBlock Text="{Binding UpdateErrorMessage}" Foreground="{x:Static controls:AppTheme.ErrorText}"
+                                           FontFamily="Segoe UI" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"
+                                           Visibility="{Binding HasUpdateError, Converter={StaticResource BoolToVis}}" />
+                                <Button Style="{StaticResource PrimaryButton}" Content="Update now" HorizontalAlignment="Left"
+                                        Command="{Binding ApplyUpdateCommand}" IsEnabled="{Binding IsUpdating, Converter={StaticResource InverseBool}}" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="Download video and audio from YouTube, Instagram, TikTok, Facebook, and hundreds of other sites, and convert your local video files to MP3."
+                                   FontFamily="Segoe UI" FontSize="13" Margin="0,16,0,0" TextWrapping="Wrap"
                                    Foreground="{x:Static controls:AppTheme.TextPrimary}" />
-                        <TextBlock Text="For personal use. Built with .NET, WPF, yt-dlp, and ffmpeg." FontFamily="Segoe UI" FontSize="12"
-                                   Margin="0,4,0,0" Foreground="{x:Static controls:AppTheme.TextSecondary}" />
+                        <TextBlock FontFamily="Segoe UI" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"
+                                   Foreground="{x:Static controls:AppTheme.TextSecondary}">
+                            Everything happens on your machine: yt-dlp talks to the source site and ffmpeg does the
+                            encoding, both running locally. Nothing you download or convert is ever uploaded anywhere.
+                        </TextBlock>
 
                         <Border CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}" Padding="16" Margin="0,20,0,0">
                             <StackPanel>
@@ -420,7 +751,7 @@
                                 <TextBlock FontFamily="Segoe UI" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"
                                            Foreground="{x:Static controls:AppTheme.TextSecondary}">
                                     RipNConvert is free software under the MIT license: use it, modify it, and share
-                                    it freely. The code is available on GitHub.
+                                    it freely. If it's useful to you, a star on GitHub helps others find it.
                                 </TextBlock>
                             </StackPanel>
                         </Border>
@@ -431,14 +762,34 @@
                                            Foreground="{x:Static controls:AppTheme.TextPrimary}" />
                                 <TextBlock FontFamily="Segoe UI" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"
                                            Foreground="{x:Static controls:AppTheme.TextSecondary}">
-                                    A personal-use tool, provided with no warranty of any kind. You're responsible
-                                    for respecting copyright and the source site's terms of service when downloading
-                                    or converting content. Uses yt-dlp and ffmpeg, each under its own third-party
-                                    license.
+                                    A personal-use tool, provided with no warranty of any kind (MIT license). RipNConvert
+                                    doesn't host or distribute any content — it only automates yt-dlp and ffmpeg on
+                                    files and URLs you point it at. Using it, you're responsible for:
+                                </TextBlock>
+                                <TextBlock Text="•  Respecting the copyright of anything you download or convert." FontFamily="Segoe UI" FontSize="12"
+                                           Margin="8,6,0,0" TextWrapping="Wrap" Foreground="{x:Static controls:AppTheme.TextSecondary}" />
+                                <TextBlock Text="•  Complying with the source site's terms of service (e.g. YouTube's)." FontFamily="Segoe UI" FontSize="12"
+                                           Margin="8,2,0,0" TextWrapping="Wrap" Foreground="{x:Static controls:AppTheme.TextSecondary}" />
+                                <TextBlock Text="•  Not redistributing copyrighted content without permission." FontFamily="Segoe UI" FontSize="12"
+                                           Margin="8,2,0,0" TextWrapping="Wrap" Foreground="{x:Static controls:AppTheme.TextSecondary}" />
+                                <TextBlock FontFamily="Segoe UI" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"
+                                           Foreground="{x:Static controls:AppTheme.TextSecondary}">
+                                    Uses yt-dlp (Unlicense) and ffmpeg (LGPL/GPL), each under its own third-party
+                                    license, independent of RipNConvert's. No telemetry: the only network requests the
+                                    app makes on its own are to GitHub, to check for updates and download tools.
+                                </TextBlock>
+                                <TextBlock Text="Full terms and licenses" Margin="0,10,0,0"
+                                           FontFamily="Segoe UI" FontSize="12" Foreground="{x:Static controls:AppTheme.TextSecondary}"
+                                           TextDecorations="Underline" Cursor="Hand">
+                                    <TextBlock.InputBindings>
+                                        <MouseBinding MouseAction="LeftClick" Command="{Binding OpenUrlCommand}"
+                                                      CommandParameter="https://github.com/TirsoTormo/RipNConvert/blob/main/TERMS.md" />
+                                    </TextBlock.InputBindings>
                                 </TextBlock>
                             </StackPanel>
                         </Border>
                     </StackPanel>
+                    </ScrollViewer>
                 </Grid>
             </Grid>
         </Grid>

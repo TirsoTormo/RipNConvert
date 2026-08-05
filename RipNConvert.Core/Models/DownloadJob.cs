@@ -13,6 +13,7 @@ public enum JobStatus
 {
     Queued,
     Running,
+    Paused,
     Completed,
     Failed,
     Canceled,
@@ -34,8 +35,21 @@ public partial class DownloadJob : ObservableObject
     /// <summary>Desired video height (2160/1440/1080/720/480). Null = best available quality.</summary>
     public int? VideoHeight { get; init; }
 
+    /// <summary>1-based playlist entry indices to download. Null = not a playlist job.</summary>
+    public int[]? PlaylistItems { get; init; }
+
     /// <summary>Desired audio bitrate in kbps (320/192/128).</summary>
     public int AudioBitrateKbps { get; init; } = 192;
+
+    /// <summary>Embed subtitles when downloading video, if the source has any (Mp4Download only).</summary>
+    public bool EmbedSubtitles { get; init; }
+
+    /// <summary>Subtitle language code(s) to embed, e.g. "en" or "en,es". Only used when EmbedSubtitles is true.</summary>
+    public string SubtitleLanguages { get; init; } = "en";
+
+    /// <summary>Trim range: only this portion of the source is downloaded/converted. Null start/end = from the beginning / to the end.</summary>
+    public TimeSpan? TrimStart { get; init; }
+    public TimeSpan? TrimEnd { get; init; }
 
     public required string DestinationFolder { get; init; }
 
@@ -45,6 +59,8 @@ public partial class DownloadJob : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StatusLabel))]
     [NotifyPropertyChangedFor(nameof(CanCancel))]
+    [NotifyPropertyChangedFor(nameof(CanPause))]
+    [NotifyPropertyChangedFor(nameof(CanResume))]
     private JobStatus status = JobStatus.Queued;
 
     /// <summary>Status label ready to show in the UI, no converter needed.</summary>
@@ -52,14 +68,23 @@ public partial class DownloadJob : ObservableObject
     {
         JobStatus.Queued => "Queued",
         JobStatus.Running => "Downloading...",
+        JobStatus.Paused => "Paused",
         JobStatus.Completed => "Completed",
         JobStatus.Failed => "Error",
         JobStatus.Canceled => "Canceled",
         _ => Status.ToString(),
     };
 
-    /// <summary>Can only be canceled/removed while queued or running.</summary>
-    public bool CanCancel => Status is JobStatus.Queued or JobStatus.Running;
+    /// <summary>Can be canceled/removed while queued, running, or paused.</summary>
+    public bool CanCancel => Status is JobStatus.Queued or JobStatus.Running or JobStatus.Paused;
+
+    /// <summary>Pausing only makes sense for yt-dlp downloads: it resumes from the partial file, unlike a local ffmpeg conversion.</summary>
+    public bool CanPause => Status == JobStatus.Running && Type != JobType.LocalMp4ToMp3;
+
+    public bool CanResume => Status == JobStatus.Paused;
+
+    /// <summary>Set by DownloadService.Pause right before canceling, so the cancellation handler knows to pause instead of cancel.</summary>
+    public bool PauseRequested { get; set; }
 
     [ObservableProperty]
     private double progressPercent;
@@ -74,7 +99,10 @@ public partial class DownloadJob : ObservableObject
     public string? EtaLabel => Eta?.ToString(@"mm\:ss");
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOutputFile))]
     private string? outputFilePath;
+
+    public bool HasOutputFile => !string.IsNullOrWhiteSpace(OutputFilePath);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError))]

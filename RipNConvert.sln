@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RipNConvert", "RipNConvert\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RipNConvert.ConsoleTest", "RipNConvert.ConsoleTest\RipNConvert.ConsoleTest.csproj", "{D0E086DF-F64C-4075-BDD1-BB58D9824075}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RipNConvert.Core.Tests", "RipNConvert.Core.Tests\RipNConvert.Core.Tests.csproj", "{D8BE0D94-C14C-471C-B622-EFB28243FB8B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,5 +32,9 @@ Global
 		{D0E086DF-F64C-4075-BDD1-BB58D9824075}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D0E086DF-F64C-4075-BDD1-BB58D9824075}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D0E086DF-F64C-4075-BDD1-BB58D9824075}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D8BE0D94-C14C-471C-B622-EFB28243FB8B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D8BE0D94-C14C-471C-B622-EFB28243FB8B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D8BE0D94-C14C-471C-B622-EFB28243FB8B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D8BE0D94-C14C-471C-B622-EFB28243FB8B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
