@@ -1,8 +1,9 @@
 # RipNConvert 🎵
 
-Paste a YouTube link and get an MP4 or MP3. Or drop a video you already have
-on disk and convert it to MP3. A free, open-source Windows desktop app built
-for **personal use** — no cloud, no accounts, no ads.
+Paste a link from YouTube, Instagram, TikTok, Facebook, or hundreds of other
+sites, and get an MP4 or MP3. Or drop a video you already have on disk and
+convert it to MP3. A free, open-source Windows desktop app built for
+**personal use** — no cloud, no accounts, no ads.
 
 ![RipNConvert screenshot](docs/assets/screenshot-download.png)
 
@@ -16,15 +17,32 @@ for **personal use** — no cloud, no accounts, no ads.
 
 ## Features ⚡
 
-* **Download video** — paste a URL, pick from the resolutions actually
-  available (2160p down to 480p), and download the MP4.
+* **Download video** — paste a URL from YouTube, Instagram, TikTok, Facebook,
+  or any site [yt-dlp supports](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md),
+  pick from the resolutions actually available (2160p down to 480p), and
+  download it.
 * **Extract audio** — the same video, audio-only, as an MP3 at 320 / 192 /
   128 kbps, with embedded cover art and metadata.
 * **Convert a local MP4** — pick a file from your computer, or drag it onto
   the window, and it comes out as MP3.
-* **Download queue** — queue up several jobs at once, they process in order,
-  cancel the one currently running.
-* **History** — see what you've already downloaded or converted.
+* **Playlists** — paste a playlist URL, pick which videos to include, queue
+  them as one job.
+* **Trim** — download or convert just a portion of a video/audio (start/end
+  time), instead of the whole thing.
+* **Subtitles** — embed a video's subtitles in the requested language when
+  downloading.
+* **Batch links** — paste several URLs at once (one per line) to queue them
+  all in one go.
+* **Download queue** — queue up several jobs at once, they process in order;
+  pause and resume, or cancel the one currently running.
+* **History** — see what you've already downloaded or converted, with search.
+* **Self-updating** — checks GitHub for a newer release on startup and can
+  update itself in place, one click, no reinstalling.
+* **System tray** — a tray icon with a notification when a job finishes.
+* **Accessibility** — scale the whole interface up (Normal / Large / Extra
+  large), and a high-contrast theme, for low vision.
+* **Network controls** — turn off automatic update checks, or cap download
+  speed, for shared or metered connections.
 * **Zero telemetry** — everything runs locally; nothing is collected or sent
   anywhere.
 
@@ -53,8 +71,16 @@ for **personal use** — no cloud, no accounts, no ads.
 
 ## How to Run / Usage 💻
 
-Download the latest `RipNConvert.exe` from [Releases](../../releases) — no
-installation needed, just run it.
+Two ways to get it from [Releases](../../releases):
+
+* **`RipNConvert-Setup.exe`** — an installer: adds a Start Menu (and
+  optional desktop) shortcut and an uninstaller. Installs per-user, no
+  admin rights needed.
+* **`RipNConvert.exe`** — the portable exe, no installation. Just run it
+  from wherever you put it.
+
+Both are the same self-contained build (the .NET runtime is bundled in),
+so neither needs anything installed on the machine beforehand.
 
 Or build it from source:
 
@@ -75,6 +101,7 @@ downloads `yt-dlp` and `ffmpeg` next to the executable automatically.
 
 ```
 RipNConvert.Core/         Services and models — no WPF reference
+RipNConvert.Core.Tests/   xunit tests for the Core project
 RipNConvert/               WPF app (ViewModels, Views, Controls, Styles)
 RipNConvert.ConsoleTest/   Console smoke test for the download service
 docs/                      Project website (GitHub Pages)
@@ -87,6 +114,10 @@ docs/                      Project website (GitHub Pages)
 * The only binaries downloaded (`yt-dlp`, `ffmpeg`) come from their official
   sources via YoutubeDLSharp's built-in downloader — nothing custom or
   third-party-hosted.
+* The app checks `api.github.com` for a newer release on startup and, if you
+  choose to update, downloads the new `.exe` from `github.com` and verifies
+  its SHA256 checksum before replacing itself. No personal data is sent with
+  either request.
 * Settings (destination folder) are stored locally at
   `%AppData%\RipNConvert\settings.json`. Nothing is ever sent externally.
 

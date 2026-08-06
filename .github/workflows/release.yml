@@ -1,0 +1,67 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Determine version from tag
+        id: version
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $version = $tag.TrimStart("v")
+          "version=$version" >> $env:GITHUB_OUTPUT
+        shell: pwsh
+
+      - name: Publish
+        run: >
+          dotnet publish RipNConvert -c Release
+          -p:Version=${{ steps.version.outputs.version }}
+          -o publish
+
+      - name: Compute SHA256
+        run: |
+          $hash = (Get-FileHash -Path "publish\RipNConvert.exe" -Algorithm SHA256).Hash.ToLower()
+          "$hash  RipNConvert.exe" | Out-File -FilePath "publish\RipNConvert.exe.sha256" -Encoding ascii -NoNewline
+        shell: pwsh
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+        shell: pwsh
+
+      - name: Build installer
+        run: iscc /DAppVersion=${{ steps.version.outputs.version }} installer\RipNConvert.iss
+        shell: pwsh
+
+      - name: Compute installer SHA256
+        run: |
+          $hash = (Get-FileHash -Path "publish\RipNConvert-Setup.exe" -Algorithm SHA256).Hash.ToLower()
+          "$hash  RipNConvert-Setup.exe" | Out-File -FilePath "publish\RipNConvert-Setup.exe.sha256" -Encoding ascii -NoNewline
+        shell: pwsh
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create ${{ github.ref_name }}
+          "publish/RipNConvert.exe#RipNConvert.exe"
+          "publish/RipNConvert.exe.sha256#RipNConvert.exe.sha256"
+          "publish/RipNConvert-Setup.exe#RipNConvert-Setup.exe"
+          "publish/RipNConvert-Setup.exe.sha256#RipNConvert-Setup.exe.sha256"
+          --title "RipNConvert ${{ github.ref_name }}"
+          --generate-notes
+        shell: pwsh

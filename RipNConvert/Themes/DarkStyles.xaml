@@ -39,7 +39,7 @@
 
     <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="{x:Static controls:AppTheme.Accent}" />
-        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Foreground" Value="{x:Static controls:AppTheme.AccentText}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Template">
             <Setter.Value>
@@ -207,7 +207,7 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
                             <Setter TargetName="Bg" Property="Background" Value="{x:Static controls:AppTheme.Accent}" />
-                            <Setter Property="TextElement.Foreground" Value="White" />
+                            <Setter Property="TextElement.Foreground" Value="{x:Static controls:AppTheme.AccentText}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -278,7 +278,7 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Bg" Property="Background" Value="{x:Static controls:AppTheme.Accent}" />
-                            <Setter Property="Foreground" Value="White" />
+                            <Setter Property="Foreground" Value="{x:Static controls:AppTheme.AccentText}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -307,7 +307,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
-                    <Border Background="#5A5A62" CornerRadius="4" Margin="2,0" Opacity="0.7" />
+                    <Border Background="{x:Static controls:AppTheme.ScrollThumb}" CornerRadius="4" Margin="2,0" Opacity="0.7" />
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

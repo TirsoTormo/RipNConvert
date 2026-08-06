@@ -18,7 +18,7 @@ if (!service.ToolsReady)
     var toolsProgress = new Progress<string>(Console.WriteLine);
     try
     {
-        await service.EnsureToolsAsync(toolsProgress);
+        await service.EnsureToolsAsync(lastToolUpdateUtc: null, statusProgress: toolsProgress);
     }
     catch (DownloadServiceException ex)
     {

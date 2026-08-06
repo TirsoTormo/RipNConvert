@@ -29,6 +29,11 @@
     --mono: "IBM Plex Mono", ui-monospace, monospace;
 
     --max: 1080px;
+
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur-1: 200ms;
+    --dur-2: 550ms;
+    --dur-3: 900ms;
   }
 
   * { box-sizing: border-box; }
@@ -74,8 +79,19 @@
   .brand img { width: 26px; height: 26px; border-radius: 7px; object-fit: cover; }
   .nav-right { display: flex; align-items: center; gap: 28px; }
   nav.top .links { display: flex; gap: 28px; font-size: 13px; color: var(--text-secondary); }
-  nav.top .links a { text-decoration: none; transition: color .15s ease; }
+  nav.top .links a { position: relative; text-decoration: none; padding-bottom: 3px; transition: color .15s ease; }
   nav.top .links a:hover, nav.top .links a:focus-visible { color: var(--text-primary); }
+  nav.top .links a::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 1px;
+    background: var(--accent-bright);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+  nav.top .links a:hover::after, nav.top .links a:focus-visible::after { transform: scaleX(1); }
   .nav-cta { padding: 8px 16px !important; font-size: 13px !important; }
 
   /* ============ Hero ============ */
@@ -99,7 +115,16 @@
     padding: 5px 14px;
     margin-bottom: 28px;
   }
-  .eyebrow::before { content: "●"; font-size: 8px; }
+  .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; }
+  .eq span { width: 2px; background: var(--mascot-green); border-radius: 1px; animation: eq-bounce 900ms ease-in-out infinite; }
+  .eq span:nth-child(1) { animation-delay: 0ms; }
+  .eq span:nth-child(2) { animation-delay: 160ms; }
+  .eq span:nth-child(3) { animation-delay: 320ms; }
+  .eq span:nth-child(4) { animation-delay: 480ms; }
+  @keyframes eq-bounce {
+    0%, 100% { height: 3px; }
+    50% { height: 10px; }
+  }
 
   .mascot-frame {
     width: 168px;
@@ -109,12 +134,40 @@
     overflow: hidden;
     position: relative;
     box-shadow: 0 0 0 1px var(--surface-line), 0 30px 60px -20px rgba(79, 191, 122, 0.35);
+    transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+  }
+  .mascot-frame:hover {
+    transform: scale(1.03) rotate(-1.5deg);
+    box-shadow: 0 0 0 1px var(--surface-line), 0 34px 70px -20px rgba(79, 191, 122, 0.5);
   }
   .mascot-frame img {
     width: 100%; height: 100%; object-fit: cover;
     -webkit-mask-image: radial-gradient(circle at 50% 42%, black 62%, transparent 100%);
             mask-image: radial-gradient(circle at 50% 42%, black 62%, transparent 100%);
   }
+
+  /* ============ Hero load-in: staggered entrance, plays once on page load ============ */
+  @keyframes hero-in {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+  .hero .eyebrow, .hero .mascot-frame, .hero .headline, .hero .sub, .hero .cta-row {
+    animation: hero-in var(--dur-3) var(--ease-out) both;
+  }
+  .hero .eyebrow { animation-delay: 0ms; }
+  .hero .mascot-frame { animation-delay: 90ms; }
+  .hero .headline { animation-delay: 180ms; }
+  .hero .sub { animation-delay: 270ms; }
+  .hero .cta-row { animation-delay: 360ms; }
+
+  /* ============ Scroll reveal: fades/slides sections in as they enter the viewport ============ */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+  [data-reveal].is-visible { opacity: 1; transform: none; }
 
   h1.headline {
     font-family: var(--display);
@@ -185,6 +238,12 @@
     background: var(--surface);
     overflow: hidden;
     box-shadow: 0 40px 80px -40px rgba(0,0,0,0.6);
+    transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+  }
+  .shot-frame:hover {
+    transform: translateY(-6px);
+    border-color: var(--surface-line);
+    box-shadow: 0 48px 90px -36px rgba(0,0,0,0.7);
   }
   .shot-chrome {
     display: flex;
@@ -357,7 +416,15 @@
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .btn { transition: none; }
+    .btn, .mascot-frame, .shot-frame, nav.top .links a::after { transition: none; }
+    .hero .eyebrow, .hero .mascot-frame, .hero .headline, .hero .sub, .hero .cta-row,
+    [data-reveal] {
+      animation: none;
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+    .eq span { animation: none; height: 6px; }
   }
 
   :focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 2px; }
@@ -382,14 +449,14 @@
 <header class="hero">
   <div class="hero-glow" aria-hidden="true"></div>
   <div class="wrap">
-    <span class="eyebrow">v0.1 · free and open source</span>
+    <span class="eyebrow"><span class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span>free and open source</span>
 
     <div class="mascot-frame">
       <img src="assets/mascot.jpg" alt="RipNConvert mascot: a character wearing green sunglasses">
     </div>
 
     <h1 class="headline">Paste the link.<br>Out comes the <span class="accent">song and videos</span>.</h1>
-    <p class="sub">RipNConvert downloads video and audio from YouTube as MP4 or MP3, and converts the MP4 files you already have on disk. No accounts, no ads, no hassle.</p>
+    <p class="sub">RipNConvert downloads video and audio from YouTube, Instagram, TikTok, Facebook and more as MP4 or MP3, and converts the videos you already have on disk. No accounts, no ads, no hassle.</p>
 
     <div class="cta-row">
       <a class="btn btn-primary" href="https://github.com/TirsoTormo/RipNConvert/releases">Download for Windows</a>
@@ -400,20 +467,20 @@
 
 <section class="shot-section">
   <div class="wrap">
-    <div class="shot-frame">
+    <div class="shot-frame" data-reveal>
       <div class="shot-chrome"><span></span><span></span><span></span></div>
       <img src="assets/screenshot-download.png" alt="RipNConvert screenshot showing the Download tab with an analyzed video">
     </div>
 
     <div class="shot-gallery">
-      <figure>
+      <figure data-reveal style="--i:1">
         <div class="shot-frame">
           <div class="shot-chrome"><span></span><span></span><span></span></div>
           <img src="assets/screenshot-convert.png" alt="RipNConvert screenshot showing the Convert tab with a local MP4 file selected">
         </div>
-        <figcaption>Convert — turn a local MP4 into MP3</figcaption>
+        <figcaption>Convert — turn a local video into MP3</figcaption>
       </figure>
-      <figure>
+      <figure data-reveal style="--i:2">
         <div class="shot-frame">
           <div class="shot-chrome"><span></span><span></span><span></span></div>
           <img src="assets/screenshot-about.png" alt="RipNConvert screenshot showing the About tab with license and terms of use">
@@ -426,43 +493,61 @@
 
 <section class="tracklist" id="features">
   <div class="wrap">
-    <div class="section-head">
+    <div class="section-head" data-reveal>
       <div class="kicker">Features</div>
       <h2>Everything you need from a ripper, nothing you don't.</h2>
     </div>
 
-    <div class="track">
+    <div class="track" data-reveal style="--i:0">
       <div class="track-num">01</div>
       <div class="track-body">
         <h3>Download video</h3>
-        <p>Paste the URL, pick from the resolutions actually available (2160p down to 480p), and download the MP4.</p>
+        <p>Paste a link from YouTube, Instagram, TikTok, Facebook, or hundreds of other sites, pick a resolution, and download it.</p>
       </div>
       <div class="track-tag">.mp4</div>
     </div>
 
-    <div class="track">
+    <div class="track" data-reveal style="--i:1">
       <div class="track-num">02</div>
       <div class="track-body">
         <h3>Extract audio</h3>
-        <p>The same video, audio-only, as an MP3 at 320 / 192 / 128 kbps, with embedded cover art and metadata.</p>
+        <p>The same link, audio-only, as an MP3 at 320 / 192 / 128 kbps, with embedded cover art and metadata.</p>
       </div>
       <div class="track-tag">.mp3</div>
     </div>
 
-    <div class="track">
+    <div class="track" data-reveal style="--i:2">
       <div class="track-num">03</div>
       <div class="track-body">
-        <h3>Convert a local MP4</h3>
+        <h3>Playlists</h3>
+        <p>Paste a playlist link, pick which videos to include, and queue them all as one job.</p>
+      </div>
+      <div class="track-tag">.m3u</div>
+    </div>
+
+    <div class="track" data-reveal style="--i:3">
+      <div class="track-num">04</div>
+      <div class="track-body">
+        <h3>Trim &amp; subtitles</h3>
+        <p>Grab just a portion of the source instead of the whole thing, and embed subtitles when downloading video.</p>
+      </div>
+      <div class="track-tag">clip</div>
+    </div>
+
+    <div class="track" data-reveal style="--i:4">
+      <div class="track-num">05</div>
+      <div class="track-body">
+        <h3>Convert a local file</h3>
         <p>Already have the video? Pick it from your computer or drag it onto the window, and it comes out as MP3.</p>
       </div>
       <div class="track-tag">local</div>
     </div>
 
-    <div class="track">
-      <div class="track-num">04</div>
+    <div class="track" data-reveal style="--i:5">
+      <div class="track-num">06</div>
       <div class="track-body">
-        <h3>Download queue</h3>
-        <p>Queue up several jobs at once, they process in order, and you can cancel the one currently running.</p>
+        <h3>Queue, pause &amp; resume</h3>
+        <p>Paste several links at once, they process in order — pause one mid-download and pick it back up later, or cancel it.</p>
       </div>
       <div class="track-tag">batch</div>
     </div>
@@ -476,23 +561,23 @@
       <h2>Good to know before you install it.</h2>
     </div>
 
-    <details class="faq-item" open>
+    <details class="faq-item" data-reveal style="--i:0" open>
       <summary>Is RipNConvert free?</summary>
       <p>Yes, completely. No trial, no premium tier, no ads. It's open source under the MIT license.</p>
     </details>
-    <details class="faq-item">
+    <details class="faq-item" data-reveal style="--i:1">
       <summary>Why does it download yt-dlp and ffmpeg separately?</summary>
       <p>RipNConvert doesn't reimplement video extraction or audio encoding — it automates two well-established, actively maintained open-source tools instead. The first time you launch it, it downloads their official binaries next to the app so it always stays current.</p>
     </details>
-    <details class="faq-item">
+    <details class="faq-item" data-reveal style="--i:2">
       <summary>Does it collect any data?</summary>
-      <p>No. There's no telemetry, no analytics, no account. Everything — including your settings — stays on your machine.</p>
+      <p>No telemetry, no analytics, no account — nothing about your usage is ever collected. The app does talk to GitHub on its own, only to check for updates and fetch yt-dlp/ffmpeg; no personal data goes with either request, and everything else — including your settings — stays on your machine.</p>
     </details>
-    <details class="faq-item">
+    <details class="faq-item" data-reveal style="--i:3">
       <summary>Is downloading videos legal?</summary>
       <p>It depends on the content and the source site's terms of service. RipNConvert is a tool, not a license to redistribute copyrighted material — you're responsible for what you do with it. See <a href="https://github.com/TirsoTormo/RipNConvert/blob/main/TERMS.md">TERMS.md</a>.</p>
     </details>
-    <details class="faq-item">
+    <details class="faq-item" data-reveal style="--i:4">
       <summary>What platforms does it support?</summary>
       <p>Windows only for now — it's a native WPF desktop app. Since it's built on yt-dlp, it works with most sites yt-dlp supports, not just YouTube.</p>
     </details>
@@ -501,7 +586,7 @@
 
 <section class="oss">
   <div class="wrap">
-    <div class="oss-card">
+    <div class="oss-card" data-reveal>
       <div>
         <h2>Actually free software.</h2>
         <p>RipNConvert is published on GitHub under the MIT license: use it, read it, change it, share it however you like. Built with .NET, WPF, yt-dlp, and ffmpeg.</p>
@@ -517,6 +602,28 @@
     <div class="fine-print">Built for personal use. Respect the copyright of whatever you download.</div>
   </div>
 </footer>
+
+<script>
+  // Reveals [data-reveal] elements as they scroll into view. Skipped entirely for
+  // prefers-reduced-motion, and everything is visible by default if JS fails to run.
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var revealTargets = document.querySelectorAll('[data-reveal]');
+
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    revealTargets.forEach(function (el) { el.classList.add('is-visible'); });
+  } else {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+
+    revealTargets.forEach(function (el) { observer.observe(el); });
+  }
+</script>
 
 </body>
 </html>

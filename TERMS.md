@@ -34,4 +34,8 @@ Each keeps its own license, independent of RipNConvert's.
 ## Privacy
 
 RipNConvert collects or sends no telemetry, analytics, or usage data of any
-kind. Everything runs locally on your machine.
+kind. Everything runs locally on your machine. The only outgoing network
+requests it makes on its own are to `api.github.com` (to check for a newer
+version) and `github.com` (to download that update, and to fetch yt-dlp/
+ffmpeg on first launch or when refreshing them) — no personal data is
+attached to any of these.
