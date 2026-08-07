@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.0.0 - 2026-08-07
 
 - Crash log at `%AppData%\RipNConvert\log.txt`; unhandled errors are now caught and reported
   instead of the app silently disappearing.
