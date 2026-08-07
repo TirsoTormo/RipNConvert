@@ -57,9 +57,11 @@ public partial class MainViewModel : ObservableObject
     private readonly SettingsService _settingsService;
     private readonly UpdateService _updateService;
     private readonly HistoryService _historyService;
+    private readonly QueueService _queueService;
     private readonly AppSettings _settings;
     private readonly Func<string?> _pickFolder;
     private readonly Func<string?> _pickMp4File;
+    private readonly Action _releaseSingleInstanceLock;
 
     public ObservableCollection<DownloadJob> Queue { get; } = [];
     public ObservableCollection<HistoryEntry> History { get; } = [];
@@ -220,16 +222,73 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string trimEndText = "";
 
-    /// <summary>Accepts "mm:ss" or "hh:mm:ss". Blank or unparseable text means "not set".</summary>
-    private static TimeSpan? ParseTrim(string text)
+    /// <summary>Accepts "mm:ss" or "hh:mm:ss". Blank text means "not set" (returns true, value null); garbage text returns false.</summary>
+    private static bool TryParseTrim(string text, out TimeSpan? value)
     {
-        var parts = text.Trim().Split(':');
-        return parts switch
+        if (string.IsNullOrWhiteSpace(text))
         {
-            [var m, var s] when int.TryParse(m, out var mm) && int.TryParse(s, out var ss) => new TimeSpan(0, mm, ss),
-            [var h, var m, var s] when int.TryParse(h, out var hh) && int.TryParse(m, out var mm) && int.TryParse(s, out var ss) => new TimeSpan(hh, mm, ss),
+            value = null;
+            return true;
+        }
+
+        var parts = text.Trim().Split(':');
+        value = parts switch
+        {
+            [var m, var s] when int.TryParse(m, out var mm) && int.TryParse(s, out var ss) && ss is >= 0 and < 60 => new TimeSpan(0, mm, ss),
+            [var h, var m, var s] when int.TryParse(h, out var hh) && int.TryParse(m, out var mm) && int.TryParse(s, out var ss) && mm is >= 0 and < 60 && ss is >= 0 and < 60 => new TimeSpan(hh, mm, ss),
             _ => null,
         };
+        return value is not null;
+    }
+
+    /// <summary>
+    /// Validates the trim inputs and returns the parsed range. On failure, sets StatusMessage and
+    /// returns false so the caller can bail out instead of silently downloading the untrimmed video.
+    /// </summary>
+    private bool TryGetValidTrimRange(out TimeSpan? start, out TimeSpan? end)
+    {
+        var startOk = TryParseTrim(TrimStartText, out start);
+        var endOk = TryParseTrim(TrimEndText, out end);
+        if (!startOk || !endOk)
+        {
+            StatusMessage = "Trim times must look like mm:ss or hh:mm:ss.";
+            return false;
+        }
+
+        if (start is { } s && end is { } e && s >= e)
+        {
+            StatusMessage = "Trim start must be before trim end.";
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Confirms the destination folder exists (creating it if it doesn't, e.g. a removable drive
+    /// path typed once and now valid again) and is writable, before a job is queued against it.
+    /// </summary>
+    private bool TryValidateDestinationFolder()
+    {
+        if (string.IsNullOrWhiteSpace(DestinationFolder))
+        {
+            StatusMessage = "Choose a destination folder first.";
+            return false;
+        }
+
+        try
+        {
+            Directory.CreateDirectory(DestinationFolder);
+            var probe = Path.Combine(DestinationFolder, $".writetest-{Guid.NewGuid():N}");
+            File.WriteAllBytes(probe, [0]);
+            File.Delete(probe);
+            return true;
+        }
+        catch
+        {
+            StatusMessage = $"Can't write to \"{DestinationFolder}\". Choose a different destination folder.";
+            return false;
+        }
     }
 
     [ObservableProperty]
@@ -340,14 +399,16 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void OpenUrl(string url) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
 
-    public MainViewModel(DownloadService downloadService, SettingsService settingsService, UpdateService updateService, HistoryService historyService, Func<string?> pickFolder, Func<string?> pickMp4File)
+    public MainViewModel(DownloadService downloadService, SettingsService settingsService, UpdateService updateService, HistoryService historyService, QueueService queueService, Func<string?> pickFolder, Func<string?> pickMp4File, Action releaseSingleInstanceLock)
     {
         _downloadService = downloadService;
         _settingsService = settingsService;
         _updateService = updateService;
         _historyService = historyService;
+        _queueService = queueService;
         _pickFolder = pickFolder;
         _pickMp4File = pickMp4File;
+        _releaseSingleInstanceLock = releaseSingleInstanceLock;
 
         _settings = _settingsService.Load();
         destinationFolder = string.IsNullOrWhiteSpace(_settings.DestinationFolder)
@@ -367,7 +428,16 @@ public partial class MainViewModel : ObservableObject
         foreach (var entry in _historyService.Load())
             History.Add(entry);
         RefreshHistoryFilter();
+
+        foreach (var job in _queueService.Load())
+            Queue.Add(job);
+        // Hooked after the initial load so restoring the saved queue doesn't immediately rewrite it.
+        Queue.CollectionChanged += (_, _) => SaveQueueSnapshot();
     }
+
+    /// <summary>Persists queued/paused/failed jobs so they survive a restart. Running/completed/canceled jobs aren't worth keeping.</summary>
+    private void SaveQueueSnapshot() =>
+        _queueService.Save(Queue.Where(j => j.Status is JobStatus.Queued or JobStatus.Paused or JobStatus.Failed).ToList());
 
     public async Task InitializeAsync()
     {
@@ -395,6 +465,11 @@ public partial class MainViewModel : ObservableObject
 
         if (_settings.AutoCheckUpdates)
             _ = CheckForUpdatesAsync();
+
+        // Resume any jobs restored from a previous session, now that tools are confirmed ready -
+        // starting earlier would fail every one of them with "tools aren't available yet".
+        if (ToolsReady && Queue.Any(j => j.Status == JobStatus.Queued))
+            _ = ProcessQueueAsync();
     }
 
     [ObservableProperty]
@@ -450,6 +525,11 @@ public partial class MainViewModel : ObservableObject
         IsUpdating = true;
         try
         {
+            // ApplyUpdateAsync launches the new process while this one is still running - it must
+            // not still be holding the single-instance lock, or the new process finds it "already
+            // running" and exits immediately, leaving the app closed after a "successful" update.
+            _releaseSingleInstanceLock();
+
             var progress = new Progress<double>(p => UpdateProgressPercent = p);
             await _updateService.ApplyUpdateAsync(AvailableUpdate, progress);
             Application.Current.Shutdown();
@@ -484,9 +564,11 @@ public partial class MainViewModel : ObservableObject
         CurrentVideo = null;
         CurrentPlaylist = null;
         PlaylistItemOptions.Clear();
+        // A hung yt-dlp process must not leave IsAnalyzing stuck true forever with no way out.
+        using var timeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(60));
         try
         {
-            var result = await _downloadService.AnalyzeUrlAsync(urls.Count == 1 ? urls[0] : UrlInput.Trim());
+            var result = await _downloadService.AnalyzeUrlAsync(urls.Count == 1 ? urls[0] : UrlInput.Trim(), timeoutCts.Token);
 
             if (result.Playlist is { } playlist)
             {
@@ -510,6 +592,10 @@ public partial class MainViewModel : ObservableObject
         {
             StatusMessage = ex.Message;
         }
+        catch (OperationCanceledException) when (timeoutCts.IsCancellationRequested)
+        {
+            StatusMessage = "Analyzing took too long. Check your connection and try again.";
+        }
         finally
         {
             IsAnalyzing = false;
@@ -524,8 +610,8 @@ public partial class MainViewModel : ObservableObject
     private void QueueBatch(List<string> urls)
     {
         StatusMessage = null;
-        var trimStart = ParseTrim(TrimStartText);
-        var trimEnd = ParseTrim(TrimEndText);
+        if (!TryValidateDestinationFolder()) return;
+        if (!TryGetValidTrimRange(out var trimStart, out var trimEnd)) return;
         foreach (var url in urls)
         {
             var job = IsMp3Mode
@@ -549,9 +635,8 @@ public partial class MainViewModel : ObservableObject
         }
 
         if (CurrentVideo is null) return;
-
-        var trimStart = ParseTrim(TrimStartText);
-        var trimEnd = ParseTrim(TrimEndText);
+        if (!TryValidateDestinationFolder()) return;
+        if (!TryGetValidTrimRange(out var trimStart, out var trimEnd)) return;
 
         var job = IsMp3Mode
             ? new DownloadJob
@@ -590,9 +675,8 @@ public partial class MainViewModel : ObservableObject
     {
         var selected = PlaylistItemOptions.Where(o => o.IsSelected).Select(o => o.Index).ToArray();
         if (selected.Length == 0) return;
-
-        var trimStart = ParseTrim(TrimStartText);
-        var trimEnd = ParseTrim(TrimEndText);
+        if (!TryValidateDestinationFolder()) return;
+        if (!TryGetValidTrimRange(out var trimStart, out var trimEnd)) return;
 
         var job = IsMp3Mode
             ? new DownloadJob
@@ -629,6 +713,8 @@ public partial class MainViewModel : ObservableObject
     public void AddLocalFile(string filePath)
     {
         if (!AcceptedVideoExtensions.Contains(Path.GetExtension(filePath), StringComparer.OrdinalIgnoreCase)) return;
+        if (!TryValidateDestinationFolder()) return;
+        if (!TryGetValidTrimRange(out var trimStart, out var trimEnd)) return;
 
         var job = new DownloadJob
         {
@@ -637,8 +723,8 @@ public partial class MainViewModel : ObservableObject
             AudioBitrateKbps = SelectedBitrate,
             DestinationFolder = DestinationFolder,
             DisplayTitle = Path.GetFileName(filePath),
-            TrimStart = ParseTrim(TrimStartText),
-            TrimEnd = ParseTrim(TrimEndText),
+            TrimStart = trimStart,
+            TrimEnd = trimEnd,
         };
         Queue.Add(job);
         _ = ProcessQueueAsync();
@@ -696,10 +782,19 @@ public partial class MainViewModel : ObservableObject
                         JobCompleted?.Invoke(job.DisplayTitle);
                     }
                 }
-                catch (Exception) when (job.Status is JobStatus.Failed or JobStatus.Canceled or JobStatus.Paused)
+                catch (Exception ex)
                 {
-                    // status and error message are already stored on the job; move on to the next one
+                    // Whatever the job's status ended up as, log it and keep the queue moving -
+                    // an unrecognized exception here must never silently stop every job after it.
+                    if (job.Status is not (JobStatus.Failed or JobStatus.Canceled or JobStatus.Paused))
+                    {
+                        job.Status = JobStatus.Failed;
+                        job.ErrorMessage = ex.Message;
+                    }
+                    Logger.LogError($"Job {job.Id} ({job.Type})", ex);
                 }
+
+                SaveQueueSnapshot();
             }
         }
         finally
@@ -714,6 +809,26 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void OpenHistoryFolder(HistoryEntry entry) => OpenPathInExplorer(entry.OutputFilePath);
 
+    [RelayCommand]
+    private void DeleteHistoryEntry(HistoryEntry entry)
+    {
+        _historyService.Remove(entry);
+        History.Remove(entry);
+        RefreshHistoryFilter();
+    }
+
+    [RelayCommand]
+    private void ClearHistory()
+    {
+        if (History.Count == 0) return;
+        if (MessageBox.Show("Clear all history? This can't be undone.", "RipNConvert",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+
+        _historyService.Clear();
+        History.Clear();
+        RefreshHistoryFilter();
+    }
+
     /// <summary>Selects the file in Explorer, or just opens the folder if the path is a directory (playlist jobs).</summary>
     private static void OpenPathInExplorer(string? path)
     {
@@ -721,8 +836,11 @@ public partial class MainViewModel : ObservableObject
 
         if (Directory.Exists(path))
             Process.Start("explorer.exe", $"\"{path}\"");
-        else
+        else if (File.Exists(path))
             Process.Start("explorer.exe", $"/select,\"{path}\"");
+        else
+            MessageBox.Show("That file no longer exists - it may have been moved or deleted.",
+                "RipNConvert", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     [RelayCommand]
@@ -730,7 +848,7 @@ public partial class MainViewModel : ObservableObject
     {
         if (job.Status == JobStatus.Running)
             _downloadService.Cancel(job.Id);
-        else if (job.Status is JobStatus.Queued or JobStatus.Paused)
+        else if (job.Status is JobStatus.Queued or JobStatus.Paused or JobStatus.Failed)
             Queue.Remove(job);
     }
 
@@ -741,6 +859,17 @@ public partial class MainViewModel : ObservableObject
     private void ResumeJob(DownloadJob job)
     {
         job.Status = JobStatus.Queued;
+        SaveQueueSnapshot();
+        _ = ProcessQueueAsync();
+    }
+
+    [RelayCommand]
+    private void RetryJob(DownloadJob job)
+    {
+        job.Status = JobStatus.Queued;
+        job.ErrorMessage = null;
+        job.ProgressPercent = 0;
+        SaveQueueSnapshot();
         _ = ProcessQueueAsync();
     }
 

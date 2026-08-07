@@ -27,6 +27,9 @@ jobs:
           "version=$version" >> $env:GITHUB_OUTPUT
         shell: pwsh
 
+      - name: Test
+        run: dotnet test RipNConvert.sln -c Release
+
       - name: Publish
         run: >
           dotnet publish RipNConvert -c Release

@@ -276,7 +276,7 @@ public class DownloadService
             throw new DownloadServiceException($"File not found: {job.LocalFilePath}");
 
         var fileName = Utils.Sanitize(Path.GetFileNameWithoutExtension(job.LocalFilePath!));
-        var outputPath = Path.Combine(job.DestinationFolder, $"{fileName}.mp3");
+        var outputPath = GetUniqueOutputPath(job.DestinationFolder, fileName, "mp3");
 
         await RunTrackedAsync(job, ct, async cts =>
         {
@@ -428,6 +428,18 @@ public class DownloadService
         var start = (job.TrimStart ?? TimeSpan.Zero).ToString(@"hh\:mm\:ss");
         var end = job.TrimEnd?.ToString(@"hh\:mm\:ss") ?? "inf";
         return new MultiValue<string>([$"*{start}-{end}"]);
+    }
+
+    /// <summary>
+    /// Avoids silently overwriting an existing file: appends " (1)", " (2)", etc. until the path
+    /// is free, the same convention Windows Explorer uses for duplicate copies.
+    /// </summary>
+    private static string GetUniqueOutputPath(string directory, string fileNameWithoutExtension, string extension)
+    {
+        var path = Path.Combine(directory, $"{fileNameWithoutExtension}.{extension}");
+        for (var i = 1; File.Exists(path); i++)
+            path = Path.Combine(directory, $"{fileNameWithoutExtension} ({i}).{extension}");
+        return path;
     }
 
     private void RequireTools()

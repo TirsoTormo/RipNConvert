@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace RipNConvert.Core.Services;
 
-public record UpdateInfo(Version Version, string TagName, string DownloadUrl, string ChecksumUrl, string ReleaseUrl);
+public record UpdateInfo(Version Version, string TagName, string DownloadUrl, string ChecksumUrl, string ReleaseUrl, string? Body);
 
 /// <summary>
 /// Checks GitHub Releases for a newer RipNConvert build and, when possible, downloads and
@@ -56,8 +56,9 @@ public class UpdateService
 
             var releaseUrl = root.TryGetProperty("html_url", out var h) ? h.GetString() : null;
             releaseUrl ??= $"https://github.com/{Owner}/{Repo}/releases/latest";
+            var body = root.TryGetProperty("body", out var b) ? b.GetString() : null;
 
-            return new UpdateInfo(latest, tagName, exeUrl, checksumUrl, releaseUrl);
+            return new UpdateInfo(latest, tagName, exeUrl, checksumUrl, releaseUrl, body);
         }
         catch
         {

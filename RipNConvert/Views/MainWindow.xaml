@@ -54,8 +54,10 @@
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="0,0,6,0"
                                 shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                        <Button Style="{StaticResource TitleBarButton}" Content="&#xE921;" FontFamily="Segoe MDL2 Assets" Click="OnMinimizeClick" />
-                        <Button Style="{StaticResource TitleBarButton}" Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" Click="OnCloseClick" />
+                        <Button Style="{StaticResource TitleBarButton}" Content="&#xE921;" FontFamily="Segoe MDL2 Assets" Click="OnMinimizeClick"
+                                AutomationProperties.Name="Minimize" ToolTip="Minimize" />
+                        <Button Style="{StaticResource TitleBarButton}" Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" Click="OnCloseClick"
+                                AutomationProperties.Name="Close" ToolTip="Close" />
                     </StackPanel>
                 </Grid>
             </Border>
@@ -184,6 +186,7 @@
                                 <Button Grid.Column="1" Content="Use it" FontSize="12" Padding="10,4" Margin="8,0,0,0"
                                         Command="{Binding UseClipboardUrlCommand}" />
                                 <Button Grid.Column="2" Content="✕" FontSize="11" Width="24" Height="24" Padding="0" Margin="6,0,0,0"
+                                        AutomationProperties.Name="Dismiss" ToolTip="Dismiss"
                                         Command="{Binding DismissClipboardUrlCommand}" />
                             </Grid>
                         </Border>
@@ -361,6 +364,13 @@
                         <TextBlock Text="Convert video to MP3" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="16"
                                    Margin="0,0,0,14" Foreground="{x:Static controls:AppTheme.TextPrimary}" />
 
+                        <Border Margin="0,0,0,10" Padding="12,9" CornerRadius="8"
+                                Background="{x:Static controls:AppTheme.ErrorBackground}"
+                                Visibility="{Binding HasStatusMessage, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding StatusMessage}" Foreground="{x:Static controls:AppTheme.ErrorText}"
+                                       FontFamily="Segoe UI" FontSize="13" TextWrapping="Wrap" />
+                        </Border>
+
                         <Border CornerRadius="12" Background="{x:Static controls:AppTheme.CardBackground}" Padding="16">
                             <StackPanel>
                                 <TextBlock Text="Choose a video file (MP4, MKV, WEBM, AVI, MOV, M4V) from your computer, or drag it onto the window."
@@ -476,17 +486,22 @@
 
                                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
                                                         <Button Content="⏸" Width="22" Height="22" Padding="0" FontSize="11" Margin="0,0,4,0"
-                                                                ToolTip="Pause"
+                                                                ToolTip="Pause" AutomationProperties.Name="Pause"
                                                                 Visibility="{Binding CanPause, Converter={StaticResource BoolToVis}}"
                                                                 Command="{Binding DataContext.PauseJobCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                                 CommandParameter="{Binding}" />
                                                         <Button Content="▶" Width="22" Height="22" Padding="0" FontSize="11" Margin="0,0,4,0"
-                                                                ToolTip="Resume"
+                                                                ToolTip="Resume" AutomationProperties.Name="Resume"
                                                                 Visibility="{Binding CanResume, Converter={StaticResource BoolToVis}}"
                                                                 Command="{Binding DataContext.ResumeJobCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                                 CommandParameter="{Binding}" />
+                                                        <Button Content="↻" Width="22" Height="22" Padding="0" FontSize="12" Margin="0,0,4,0"
+                                                                ToolTip="Retry" AutomationProperties.Name="Retry"
+                                                                Visibility="{Binding CanRetry, Converter={StaticResource BoolToVis}}"
+                                                                Command="{Binding DataContext.RetryJobCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                CommandParameter="{Binding}" />
                                                         <Button Content="✕" Width="22" Height="22" Padding="0" FontSize="11"
-                                                                ToolTip="Cancel"
+                                                                ToolTip="Cancel" AutomationProperties.Name="Cancel"
                                                                 Visibility="{Binding CanCancel, Converter={StaticResource BoolToVis}}"
                                                                 Command="{Binding DataContext.CancelJobCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                                 CommandParameter="{Binding}" />
@@ -510,28 +525,42 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="History" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
                                            VerticalAlignment="Center" Foreground="{x:Static controls:AppTheme.TextPrimary}" />
                                 <TextBox Grid.Column="1" Width="200" HorizontalAlignment="Right" Tag="Search history..."
                                          Text="{Binding HistorySearchText, UpdateSourceTrigger=PropertyChanged}" />
+                                <Button Grid.Column="2" Content="Clear all" FontSize="12" Padding="10,4" Margin="8,0,0,0"
+                                        Command="{Binding ClearHistoryCommand}" />
                             </Grid>
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <ItemsControl ItemsSource="{Binding FilteredHistory}" Margin="12,0,12,12">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="{x:Type models:HistoryEntry}">
                                             <Border Background="{x:Static controls:AppTheme.SubtleBackground}" CornerRadius="8" Margin="0,0,0,6" Padding="12,10">
-                                                <StackPanel>
-                                                    <TextBlock Text="{Binding Title}" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
-                                                               TextTrimming="CharacterEllipsis" Foreground="{x:Static controls:AppTheme.TextPrimary}" />
-                                                    <TextBlock Text="{Binding CompletedAtLocal}" FontFamily="Segoe UI" FontSize="11" Margin="0,4,0,0"
-                                                               Foreground="{x:Static controls:AppTheme.TextSecondary}" />
-                                                    <Button Content="Open folder" HorizontalAlignment="Left" Margin="0,6,0,0"
-                                                            FontSize="11" Padding="0" Background="Transparent" BorderThickness="0"
-                                                            Foreground="{x:Static controls:AppTheme.TextSecondary}" Cursor="Hand"
-                                                            Command="{Binding DataContext.OpenHistoryFolderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0">
+                                                        <TextBlock Text="{Binding Title}" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13"
+                                                                   TextTrimming="CharacterEllipsis" Foreground="{x:Static controls:AppTheme.TextPrimary}" />
+                                                        <TextBlock Text="{Binding CompletedAtLocal}" FontFamily="Segoe UI" FontSize="11" Margin="0,4,0,0"
+                                                                   Foreground="{x:Static controls:AppTheme.TextSecondary}" />
+                                                        <Button Content="Open folder" HorizontalAlignment="Left" Margin="0,6,0,0"
+                                                                FontSize="11" Padding="0" Background="Transparent" BorderThickness="0"
+                                                                Foreground="{x:Static controls:AppTheme.TextSecondary}" Cursor="Hand"
+                                                                Command="{Binding DataContext.OpenHistoryFolderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                CommandParameter="{Binding}" />
+                                                    </StackPanel>
+                                                    <Button Grid.Column="1" Content="✕" Width="22" Height="22" Padding="0" FontSize="11"
+                                                            VerticalAlignment="Top" ToolTip="Remove from history"
+                                                            AutomationProperties.Name="Remove from history"
+                                                            Command="{Binding DataContext.DeleteHistoryEntryCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                             CommandParameter="{Binding}" />
-                                                </StackPanel>
+                                                </Grid>
                                             </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
@@ -724,6 +753,9 @@
                                            Foreground="{x:Static controls:AppTheme.TextPrimary}">
                                     <Run Text="Update available: " /><Run Text="{Binding AvailableUpdate.TagName, Mode=OneWay}" />
                                 </TextBlock>
+                                <TextBlock Text="{Binding AvailableUpdate.Body, Mode=OneWay}" FontFamily="Segoe UI" FontSize="12"
+                                           Margin="0,6,0,0" MaxHeight="140" TextWrapping="Wrap"
+                                           Foreground="{x:Static controls:AppTheme.TextSecondary}" />
                                 <ProgressBar Height="6" Margin="0,8,0,8" Minimum="0" Maximum="100"
                                              Value="{Binding UpdateProgressPercent, Mode=OneWay}"
                                              Visibility="{Binding IsUpdating, Converter={StaticResource BoolToVis}}" />

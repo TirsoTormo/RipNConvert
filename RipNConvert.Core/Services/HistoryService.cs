@@ -35,9 +35,27 @@ public class HistoryService
         entries.Insert(0, entry);
         if (entries.Count > MaxEntries)
             entries.RemoveRange(MaxEntries, entries.Count - MaxEntries);
+        SaveAll(entries);
+    }
 
+    public void Remove(HistoryEntry entry)
+    {
+        var entries = Load();
+        entries.Remove(entry);
+        SaveAll(entries);
+    }
+
+    public void Clear() => SaveAll([]);
+
+    private void SaveAll(List<HistoryEntry> entries)
+    {
         var dir = Path.GetDirectoryName(_filePath)!;
         Directory.CreateDirectory(dir);
-        File.WriteAllText(_filePath, JsonSerializer.Serialize(entries));
+
+        // Write to a temp file then rename over the real one, so a crash/power-loss mid-write
+        // can't leave history.json half-written and corrupt.
+        var tempPath = _filePath + ".tmp";
+        File.WriteAllText(tempPath, JsonSerializer.Serialize(entries));
+        File.Move(tempPath, _filePath, overwrite: true);
     }
 }
