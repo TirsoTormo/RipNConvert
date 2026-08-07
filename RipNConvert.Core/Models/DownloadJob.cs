@@ -61,6 +61,7 @@ public partial class DownloadJob : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanCancel))]
     [NotifyPropertyChangedFor(nameof(CanPause))]
     [NotifyPropertyChangedFor(nameof(CanResume))]
+    [NotifyPropertyChangedFor(nameof(CanRetry))]
     private JobStatus status = JobStatus.Queued;
 
     /// <summary>Status label ready to show in the UI, no converter needed.</summary>
@@ -75,13 +76,15 @@ public partial class DownloadJob : ObservableObject
         _ => Status.ToString(),
     };
 
-    /// <summary>Can be canceled/removed while queued, running, or paused.</summary>
-    public bool CanCancel => Status is JobStatus.Queued or JobStatus.Running or JobStatus.Paused;
+    /// <summary>Can be canceled/removed while queued, running, paused, or dismissed after failing.</summary>
+    public bool CanCancel => Status is JobStatus.Queued or JobStatus.Running or JobStatus.Paused or JobStatus.Failed;
 
     /// <summary>Pausing only makes sense for yt-dlp downloads: it resumes from the partial file, unlike a local ffmpeg conversion.</summary>
     public bool CanPause => Status == JobStatus.Running && Type != JobType.LocalMp4ToMp3;
 
     public bool CanResume => Status == JobStatus.Paused;
+
+    public bool CanRetry => Status == JobStatus.Failed;
 
     /// <summary>Set by DownloadService.Pause right before canceling, so the cancellation handler knows to pause instead of cancel.</summary>
     public bool PauseRequested { get; set; }

@@ -34,15 +34,23 @@ convert it to MP3. A free, open-source Windows desktop app built for
 * **Batch links** — paste several URLs at once (one per line) to queue them
   all in one go.
 * **Download queue** — queue up several jobs at once, they process in order;
-  pause and resume, or cancel the one currently running.
-* **History** — see what you've already downloaded or converted, with search.
-* **Self-updating** — checks GitHub for a newer release on startup and can
-  update itself in place, one click, no reinstalling.
-* **System tray** — a tray icon with a notification when a job finishes.
+  pause and resume, cancel, or retry a failed one. The queue survives a
+  restart — anything still queued, paused, or failed picks up where it left
+  off.
+* **History** — see what you've already downloaded or converted, with
+  search; delete an entry or clear it all.
+* **Self-updating** — checks GitHub for a newer release on startup, shows
+  the release notes, and can update itself in place, one click, no
+  reinstalling.
+* **System tray** — minimizing hides the app to the tray, with a
+  notification when a job finishes.
 * **Accessibility** — scale the whole interface up (Normal / Large / Extra
-  large), and a high-contrast theme, for low vision.
+  large), a high-contrast theme for low vision, and screen-reader labels on
+  icon-only controls.
 * **Network controls** — turn off automatic update checks, or cap download
   speed, for shared or metered connections.
+* **Crash log** — unexpected errors are caught and written to
+  `%AppData%\RipNConvert\log.txt` instead of the app silently vanishing.
 * **Zero telemetry** — everything runs locally; nothing is collected or sent
   anywhere.
 
@@ -123,6 +131,7 @@ docs/                      Project website (GitHub Pages)
 
 ## Terms of Use & License
 
+* [CHANGELOG.md](CHANGELOG.md) — what changed in each release.
 * [TERMS.md](TERMS.md) — personal use, your responsibility for downloaded
   content, third-party tool notices.
 * [LICENSE](LICENSE) — MIT license.

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using RipNConvert.Core.Models;
 using RipNConvert.ViewModels;
 
 namespace RipNConvert.Views;
@@ -27,6 +28,25 @@ public partial class MainWindow : Window
             if (Clipboard.ContainsText())
                 _viewModel.CheckClipboardForUrl(Clipboard.GetText());
         };
+
+        // Minimizing hides to the tray icon instead of just sitting in the taskbar - otherwise
+        // the tray icon (with its own Show/Exit menu) would serve no purpose.
+        StateChanged += (_, _) =>
+        {
+            if (WindowState == WindowState.Minimized) Hide();
+        };
+
+        Closing += OnWindowClosing;
+    }
+
+    private void OnWindowClosing(object? sender, CancelEventArgs e)
+    {
+        if (!_viewModel.Queue.Any(j => j.Status == JobStatus.Running)) return;
+
+        var result = MessageBox.Show(
+            "Downloads are still in progress. Exit anyway?",
+            "RipNConvert", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (result != MessageBoxResult.Yes) e.Cancel = true;
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -36,8 +56,11 @@ public partial class MainWindow : Window
 
     private void ApplyUiScale()
     {
-        Width = BaseWidth * _viewModel.UiScale;
-        Height = BaseHeight * _viewModel.UiScale;
+        // Clamp to the work area so "Extra large" can't ask for a window taller than a small
+        // laptop screen (e.g. 1366x768) has room for.
+        var workArea = SystemParameters.WorkArea;
+        Width = Math.Min(BaseWidth * _viewModel.UiScale, workArea.Width);
+        Height = Math.Min(BaseHeight * _viewModel.UiScale, workArea.Height);
     }
 
     private void OnMinimizeClick(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);

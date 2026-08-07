@@ -32,6 +32,11 @@ public class SettingsService
     {
         var dir = Path.GetDirectoryName(_filePath)!;
         Directory.CreateDirectory(dir);
-        File.WriteAllText(_filePath, JsonSerializer.Serialize(settings));
+
+        // Write to a temp file then rename over the real one, so a crash/power-loss mid-write
+        // can't leave settings.json half-written and corrupt.
+        var tempPath = _filePath + ".tmp";
+        File.WriteAllText(tempPath, JsonSerializer.Serialize(settings));
+        File.Move(tempPath, _filePath, overwrite: true);
     }
 }
